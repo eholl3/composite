@@ -1,0 +1,10 @@
+{
+  "name": "composite",
+  "version": "0.1.0",
+  "description": "A CRM you never fill in. Composite builds a seller's accounts, contacts and pipeline on demand from their connected Outlook, Teams, SharePoint, Fellow and DocuSign. Read only, stores nothing.",
+  "icon": "./icon.png",
+  "author": {
+    "name": "Composite"
+  },
+  "keywords": ["crm", "pipeline", "sales", "accounts", "opportunities", "outlook", "fellow", "docusign"]
+}

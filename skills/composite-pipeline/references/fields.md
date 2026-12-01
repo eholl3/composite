@@ -1,0 +1,47 @@
+# Fields on each record
+
+Kind: S = structured (copied from a source), C = computed, I = inferred (needs
+evidence and a confidence). Leave any field off when no source supplies it.
+
+## Account
+
+| Field | Derived from | Kind |
+|---|---|---|
+| Name | Company name in signatures from the domain; else the domain stem | S |
+| Domain | The shared email domain | S |
+| Contacts | External addresses on the domain with two-way contact or a shared meeting | S |
+| First contact | Earliest email or meeting with anyone on the domain in the window read | S |
+| Last activity | Most recent email either way, or meeting held | S |
+| Next meeting | Earliest future calendar event with an attendee from the domain | S |
+| Relationship | strong / steady / cooling / cold, from recency, frequency, two-way reply rate and number of contacts | C |
+| Status | prospect, customer, former, partner or vendor, from thread language and completed DocuSign envelopes | I |
+| Open opportunities | Count and total of known amounts | I |
+| Summary | Two or three sentences on where things stand, from the last 30 days | I |
+| Open commitments | Fellow action items and unfulfilled email promises either way | I |
+
+## Contact
+
+| Field | Derived from | Kind |
+|---|---|---|
+| Name, email, account | Display name or signature; address; domain | S |
+| Title, phone | Most recent signature block that has one | S |
+| Last contact, next meeting | Email and calendar | S |
+| Relationship | How often and how recently you exchanged email and met | C |
+| Responsiveness | Median reply time, and share of your emails answered | C |
+| Role in deals | decision maker, champion, evaluator, procurement, legal; from title, who is copied on pricing and contract threads, and how they are described | I |
+| Still there? | Flag on bounces, "has left" auto-replies, or a new domain | I |
+
+## Opportunity
+
+| Field | Derived from | Kind |
+|---|---|---|
+| Name | Account plus what is being bought | I |
+| Account, contacts involved | Domain of external participants; their roles | S / I |
+| Stage | `stages.md` | I |
+| Amount | `stages.md` | I |
+| Expected close | Buyer-stated date, or DocuSign completion | I |
+| Next step | Next meeting, or open commitment | I |
+| Last activity, days in stage, stalled | Dates of the evidence | C |
+| Risks | Objections, competitors, budget or timing concerns | I |
+| Summary | Where the deal stands and what happens next | I |
+| Timeline | The threads, meetings, proposals and envelopes in the cluster | S |

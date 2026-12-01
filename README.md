@@ -1,0 +1,55 @@
+# Composite
+
+A CRM you never fill in. Composite builds a seller's accounts, contacts and
+pipeline on demand from the tools they already use, and keeps nothing.
+
+## What it reads
+
+| Source | Connector | Needed? |
+|---|---|---|
+| Outlook email and calendar | Microsoft 365 | Required |
+| Teams chat | Microsoft 365 | Optional |
+| SharePoint / OneDrive proposals | Microsoft 365 | Optional |
+| Meeting notes and action items | Fellow.ai | Optional |
+| Contracts out for signature | Docusign | Optional |
+
+Each seller connects their own accounts in Claude (Settings > Connectors).
+Composite works with whatever is connected and shows on the dashboard which
+sources are missing and what they would add.
+
+## Commands
+
+- `/pipeline [window]`: the full dashboard (pipeline board, needs attention, accounts, closed)
+- `/account <company or domain>`: one account in depth
+- `/deal <company or deal>`: one opportunity, with the evidence for each field
+- `/contact <name or email>`: one person and their role in your deals
+- `/followups [window]`: who is waiting on you and which deals went quiet
+
+Plain questions work too: "what's going on with Northwind?", "which deals are stalling?"
+
+## Promises
+
+- **Read only.** Composite never sends, edits or deletes anything in any source.
+- **Stores nothing.** No records, corrections, settings or cache. Each view is
+  computed when asked for. A correction you give lasts for that conversation.
+- **Derived, never invented.** No field without a source; no forecast or win probability.
+- **Evidence on every inferred value**, with a confidence marker.
+
+## Version 0.1 limits
+
+Sellers only (no manager view). Fixed six-stage pipeline. No billing, revenue
+or company enrichment yet. E-signature is DocuSign only.
+
+## Layout
+
+```
+.claude-plugin/plugin.json      manifest
+commands/                       the five slash commands
+skills/composite-pipeline/
+  SKILL.md                      the method: rules, read order, assembly, output
+  references/sources.md         allowed read tools, and what each missing source costs
+  references/matching.md        identity rules for people and accounts
+  references/stages.md          opportunity detection, stages, amount, close date, stalled
+  references/fields.md          every field on each record and where it comes from
+  assets/dashboard-template.html  the dashboard page Claude fills with data
+```

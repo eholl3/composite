@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Composite pipeline</title>
+<style>
+:root{
+  --bg:#f6f5f2; --surface:#ffffff; --surface-2:#f0eee9; --text:#1d1c1a; --muted:#6b6862;
+  --line:#e2dfd8; --accent:#2f5bd3; --accent-soft:#e6ecfb;
+  --ok:#1f7a4d; --ok-soft:#e3f3ea; --warn:#a15c07; --warn-soft:#fbefdc; --bad:#b3261e; --bad-soft:#fbe5e3;
+  --radius:10px; --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#151513; --surface:#1e1e1b; --surface-2:#262622; --text:#ecebe7; --muted:#a19e97;
+    --line:#34332f; --accent:#7c9cf5; --accent-soft:#232d47;
+    --ok:#5cc28d; --ok-soft:#1b2e24; --warn:#e3a54e; --warn-soft:#33281a; --bad:#f07a72; --bad-soft:#3a1f1d;
+    --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#151513; --surface:#1e1e1b; --surface-2:#262622; --text:#ecebe7; --muted:#a19e97;
+  --line:#34332f; --accent:#7c9cf5; --accent-soft:#232d47;
+  --ok:#5cc28d; --ok-soft:#1b2e24; --warn:#e3a54e; --warn-soft:#33281a; --bad:#f07a72; --bad-soft:#3a1f1d;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
+h1{font-size:20px;margin:0}
+h2{font-size:15px;margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:12px;background:var(--surface-2);border:1px solid var(--line)}
+.dot{width:7px;height:7px;border-radius:50%}
+.dot.ok{background:var(--ok)} .dot.missing{background:var(--muted)} .dot.error{background:var(--bad)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0 18px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;box-shadow:var(--shadow)}
+.kpi .v{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--muted);font-size:12px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tab{background:none;border:0;padding:8px 12px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--text);border-color:var(--accent);font-weight:600}
+.board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:10px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--surface-2);border-radius:var(--radius);padding:8px;min-height:120px}
+.col h3{font-size:12px;margin:2px 4px 8px;display:flex;justify-content:space-between;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px;cursor:pointer;box-shadow:var(--shadow)}
+.card:hover,.card:focus-visible{border-color:var(--accent);outline:none}
+.card .t{font-weight:600;margin-bottom:2px}
+.card .a{font-variant-numeric:tabular-nums}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.badge{font-size:11px;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.badge.stalled{background:var(--warn-soft);color:var(--warn)}
+.badge.low{background:var(--bad-soft);color:var(--bad)}
+.badge.medium{background:var(--warn-soft);color:var(--warn)}
+.badge.high{background:var(--ok-soft);color:var(--ok)}
+.badge.won{background:var(--ok-soft);color:var(--ok)} .badge.lost{background:var(--surface-2);color:var(--muted)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--muted);font-weight:600}
+tbody tr{cursor:pointer} tbody tr:hover{background:var(--surface-2)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.table-scroll{overflow-x:auto}
+.attn li{margin-bottom:10px} .attn{padding-left:18px;margin:0}
+.notes{margin-top:18px}
+dialog{border:1px solid var(--line);border-radius:12px;padding:0;max-width:720px;width:calc(100% - 32px);background:var(--surface);color:var(--text)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dlg-h{display:flex;justify-content:space-between;align-items:start;padding:16px 18px;border-bottom:1px solid var(--line);gap:12px}
+.dlg-b{padding:14px 18px 20px;max-height:70vh;overflow:auto}
+.close{background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;color:var(--text);cursor:pointer;font:inherit}
+.fields{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;margin:0 0 14px}
+.fields dt{color:var(--muted)}
+.fields dd{margin:0}
+.ev{font-size:12px;color:var(--muted);margin-top:2px}
+.ev q{font-style:italic}
+.tl{list-style:none;padding:0;margin:0}
+.tl li{padding:6px 0;border-bottom:1px dashed var(--line);display:grid;grid-template-columns:90px 80px 1fr;gap:8px}
+@media (max-width:600px){.fields{grid-template-columns:1fr}.tl li{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<!--
+  COMPOSITE DASHBOARD TEMPLATE
+  Claude: copy this file unchanged except for the JSON inside #COMPOSITE_DATA.
+  The sample data below is fictional and shows the expected shape.
+-->
+<script type="application/json" id="COMPOSITE_DATA">
+{
+  "seller": {"name": "Sample Seller", "email": "seller@yourco.example"},
+  "generatedAt": "2026-11-30T09:00:00",
+  "window": "Last 90 days (Sep 1 to Nov 30, 2026)",
+  "currency": "USD",
+  "sources": [
+    {"name": "Outlook email", "status": "ok"},
+    {"name": "Outlook calendar", "status": "ok"},
+    {"name": "Teams", "status": "ok"},
+    {"name": "SharePoint", "status": "ok"},
+    {"name": "Fellow", "status": "missing", "note": "Meeting notes and action items aren't included."},
+    {"name": "DocuSign", "status": "error", "note": "Sign-in expired; contract status not read."}
+  ],
+  "opportunities": [
+    {
+      "id": "o1", "name": "Northwind: Analytics pilot", "account": "northwind.example",
+      "stage": "Proposal", "amount": 48000, "amountText": null,
+      "amountEvidence": {"source": "SharePoint", "item": "Northwind_Proposal_v3.docx", "date": "2026-11-18", "quote": "Annual subscription: $48,000", "confidence": "medium"},
+      "stageEvidence": {"source": "Outlook email", "item": "RE: Proposal for pilot", "date": "2026-11-18", "quote": "Attached is the updated proposal we discussed.", "confidence": "high"},
+      "closeDate": "2027-01-31", "closeEvidence": {"source": "Outlook email", "item": "RE: Timeline", "date": "2026-11-10", "quote": "we'd like to be live by end of January", "confidence": "medium"},
+      "nextStep": "Pricing review call, Dec 3", "lastActivity": "2026-11-26", "daysInStage": 12, "stalled": false,
+      "contacts": [{"name": "Dana Ruiz", "email": "dana@northwind.example", "role": "Champion"}, {"name": "Sam Ito", "email": "sam@northwind.example", "role": "Decision maker"}],
+      "risks": [{"text": "Competitor named", "quote": "We're also looking at another vendor's trial.", "source": "Teams", "date": "2026-11-20", "confidence": "low"}],
+      "summary": "Proposal v3 sent after two discovery calls; buyer wants to go live by end of January. Pricing review booked for Dec 3.",
+      "timeline": [
+        {"date": "2026-11-26", "source": "Calendar", "text": "Pricing review scheduled for Dec 3"},
+        {"date": "2026-11-18", "source": "SharePoint", "text": "Northwind_Proposal_v3.docx updated and shared"},
+        {"date": "2026-10-29", "source": "Calendar", "text": "Discovery call with Dana Ruiz, Sam Ito"}
+      ]
+    },
+    {
+      "id": "o2", "name": "Contoso: Platform expansion", "account": "contoso.example",
+      "stage": "Negotiation", "amount": null, "amountText": "$90k to $120k",
+      "amountEvidence": {"source": "Outlook email", "item": "Budget", "date": "2026-11-05", "quote": "budget is somewhere between 90 and 120", "confidence": "medium"},
+      "stageEvidence": {"source": "Outlook email", "item": "MSA redlines", "date": "2026-11-12", "quote": "Legal has returned the MSA with comments.", "confidence": "medium"},
+      "nextStep": "Reply to legal's redlines (you owe a response)", "lastActivity": "2026-11-12", "daysInStage": 18, "stalled": true, "stalledReason": "Your reply on redlines is 18 days overdue",
+      "contacts": [{"name": "Lee Park", "email": "lee@contoso.example", "role": "Legal"}],
+      "risks": [], "summary": "Contract in legal review; their redlines await your reply.",
+      "timeline": [{"date": "2026-11-12", "source": "Email", "text": "Legal returned MSA with comments"}]
+    },
+    {
+      "id": "o3", "name": "Fabrikam: Team licenses", "account": "fabrikam.example",
+      "stage": "Discovery", "amount": null,
+      "stageEvidence": {"source": "Outlook calendar", "item": "Intro call", "date": "2026-11-21", "quote": "Intro call: Fabrikam x YourCo", "confidence": "high"},
+      "nextStep": "Follow-up demo not yet scheduled", "lastActivity": "2026-11-21", "daysInStage": 9, "stalled": false,
+      "contacts": [{"name": "Ari Cole", "email": "ari@fabrikam.example", "role": "Evaluator"}], "risks": [], "summary": "First call held; demo requested.", "timeline": []
+    }
+  ],
+  "accounts": [
+    {"domain": "northwind.example", "name": "Northwind", "status": "prospect", "relationship": "strong", "lastActivity": "2026-11-26", "nextMeeting": "2026-12-03", "contacts": 4, "openDeals": 1, "openAmount": 48000, "summary": "Active pilot proposal; responsive champion."},
+    {"domain": "contoso.example", "name": "Contoso", "status": "customer", "relationship": "cooling", "lastActivity": "2026-11-12", "nextMeeting": null, "contacts": 3, "openDeals": 1, "openAmount": null, "summary": "Expansion stuck on redlines."},
+    {"domain": "fabrikam.example", "name": "Fabrikam", "status": "prospect", "relationship": "steady", "lastActivity": "2026-11-21", "nextMeeting": null, "contacts": 1, "openDeals": 1, "openAmount": null, "summary": "New conversation after an intro call."}
+  ],
+  "attention": [
+    {"opportunity": "o2", "reason": "Your reply on MSA redlines is 18 days overdue", "next": "Respond to Lee Park's redlines"},
+    {"opportunity": "o3", "reason": "Demo requested Nov 21, nothing scheduled", "next": "Propose demo times to Ari Cole"}
+  ],
+  "notes": ["Accounts shown: 3 of 3 with two-way contact in the window.", "Corrections you give in chat apply to this conversation only; Composite stores nothing."]
+}
+</script>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Pipeline</h1>
+      <div class="muted small" id="meta"></div>
+    </div>
+    <div class="chips" id="sources" aria-label="Sources"></div>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Summary"></section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-view="board">Pipeline</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="attention">Needs attention</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="accounts">Accounts</button>
+    <button class="tab" role="tab" aria-selected="false" data-view="closed">Closed</button>
+  </nav>
+
+  <section id="view-board"><div class="board" id="board"></div></section>
+  <section id="view-attention" hidden><div class="panel"><ol class="attn" id="attn"></ol></div></section>
+  <section id="view-accounts" hidden><div class="panel table-scroll"><table id="acct"></table></div></section>
+  <section id="view-closed" hidden><div class="panel table-scroll"><table id="closed"></table></div></section>
+
+  <section class="notes muted small" id="notes"></section>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlg-title">
+  <div class="dlg-h"><div><h2 id="dlg-title"></h2><div class="muted small" id="dlg-sub"></div></div><button class="close" id="dlg-close">Close</button></div>
+  <div class="dlg-b" id="dlg-body"></div>
+</dialog>
+
+<script>
+(function(){
+  var D = JSON.parse(document.getElementById('COMPOSITE_DATA').textContent);
+  var OPEN = ['Conversation','Discovery','Evaluation','Proposal','Negotiation'];
+  var opps = D.opportunities || [], accts = D.accounts || [];
+  var byId = {}; opps.forEach(function(o){ byId[o.id]=o; });
+  var acctBy = {}; accts.forEach(function(a){ acctBy[a.domain]=a; });
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function money(n){ if(n==null) return ''; try{ return new Intl.NumberFormat(undefined,{style:'currency',currency:D.currency||'USD',maximumFractionDigits:0}).format(n);}catch(e){ return String(n);} }
+  function amt(o){ return o.amount!=null ? money(o.amount) : (o.amountText || ''); }
+  function date(d){ if(!d) return ''; var x=new Date(d+(d.length===10?'T00:00:00':'')); return isNaN(x)?esc(d):x.toLocaleDateString(undefined,{month:'short',day:'numeric'}); }
+  function acctName(dom){ return (acctBy[dom]&&acctBy[dom].name) || dom || ''; }
+  function conf(c){ return c ? '<span class="badge '+esc(c)+'">'+esc(c)+'</span>' : ''; }
+  function ev(e){ if(!e) return ''; return '<div class="ev">'+esc(e.source)+(e.item?' · '+esc(e.item):'')+(e.date?' · '+date(e.date):'')+(e.quote?' · <q>'+esc(e.quote)+'</q>':'')+' '+conf(e.confidence)+'</div>'; }
+
+  var gen = D.generatedAt ? new Date(D.generatedAt) : null;
+  document.getElementById('meta').textContent = [D.seller&&D.seller.name, D.window, gen&&!isNaN(gen)?'Built '+gen.toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):''].filter(Boolean).join(' · ');
+  document.getElementById('sources').innerHTML = (D.sources||[]).map(function(s){
+    var label = s.status==='ok'?'':(s.status==='missing'?' (not connected)':' (couldn\'t read)');
+    return '<span class="chip" title="'+esc(s.note||'')+'"><span class="dot '+esc(s.status)+'"></span>'+esc(s.name)+label+'</span>';
+  }).join('');
+
+  var open = opps.filter(function(o){ return OPEN.indexOf(o.stage)>=0; });
+  var known = open.filter(function(o){ return o.amount!=null; });
+  var total = known.reduce(function(s,o){ return s+o.amount; },0);
+  var kp = [
+    [open.length, 'Open deals'],
+    [money(total), 'Known open value'+(open.length-known.length? ' · '+(open.length-known.length)+' without an amount':'')],
+    [(D.attention||[]).length, 'Need attention'],
+    [accts.length, 'Active accounts']
+  ];
+  document.getElementById('kpis').innerHTML = kp.map(function(k){ return '<div class="kpi"><div class="v">'+esc(k[0])+'</div><div class="l">'+esc(k[1])+'</div></div>'; }).join('');
+
+  document.getElementById('board').innerHTML = OPEN.map(function(st){
+    var cs = open.filter(function(o){ return o.stage===st; });
+    var sum = cs.reduce(function(s,o){ return s+(o.amount||0); },0);
+    return '<div class="col"><h3><span>'+st+' · '+cs.length+'</span><span>'+(sum?money(sum):'')+'</span></h3>'+
+      cs.map(function(o){
+        return '<div class="card" tabindex="0" data-opp="'+esc(o.id)+'"><div class="t">'+esc(o.name)+'</div>'+
+        '<div class="row small"><span class="muted">'+esc(acctName(o.account))+'</span><span class="a">'+esc(amt(o))+'</span></div>'+
+        '<div class="row small" style="margin-top:6px"><span class="muted">'+(o.daysInStage!=null?o.daysInStage+'d in stage':'')+'</span>'+(o.stalled?'<span class="badge stalled">Stalled</span>':'')+'</div>'+
+        (o.nextStep?'<div class="small" style="margin-top:6px">Next: '+esc(o.nextStep)+'</div>':'')+'</div>';
+      }).join('') + (cs.length?'':'<div class="muted small" style="padding:4px">None</div>') + '</div>';
+  }).join('');
+
+  var at = D.attention||[];
+  document.getElementById('attn').innerHTML = at.length ? at.map(function(a){
+    var o = byId[a.opportunity]||{};
+    return '<li><a href="#" data-opp="'+esc(a.opportunity)+'"><strong>'+esc(o.name||a.opportunity)+'</strong></a><div>'+esc(a.reason)+'</div>'+(a.next?'<div class="muted small">Next: '+esc(a.next)+'</div>':'')+'</li>';
+  }).join('') : '<li class="muted">Nothing needs attention right now.</li>';
+
+  document.getElementById('acct').innerHTML = '<thead><tr><th>Account</th><th>Status</th><th>Relationship</th><th>Last activity</th><th>Next meeting</th><th class="num">Contacts</th><th class="num">Open deals</th><th class="num">Open value</th></tr></thead><tbody>'+
+    accts.map(function(a){ return '<tr data-acct="'+esc(a.domain)+'"><td><strong>'+esc(a.name)+'</strong><div class="muted small">'+esc(a.domain)+'</div></td><td>'+esc(a.status||'')+'</td><td>'+esc(a.relationship||'')+'</td><td>'+date(a.lastActivity)+'</td><td>'+date(a.nextMeeting)+'</td><td class="num">'+esc(a.contacts==null?'':a.contacts)+'</td><td class="num">'+esc(a.openDeals==null?'':a.openDeals)+'</td><td class="num">'+money(a.openAmount)+'</td></tr>'; }).join('')+'</tbody>';
+
+  var closed = opps.filter(function(o){ return OPEN.indexOf(o.stage)<0; });
+  document.getElementById('closed').innerHTML = closed.length ? '<thead><tr><th>Deal</th><th>Result</th><th>Date</th><th class="num">Amount</th></tr></thead><tbody>'+
+    closed.map(function(o){ var won=/won/i.test(o.stage); return '<tr data-opp="'+esc(o.id)+'"><td><strong>'+esc(o.name)+'</strong></td><td><span class="badge '+(won?'won':'lost')+'">'+esc(o.stage)+'</span></td><td>'+date(o.closeDate||o.lastActivity)+'</td><td class="num">'+esc(amt(o))+'</td></tr>'; }).join('')+'</tbody>'
+    : '<tbody><tr><td class="muted">No deals closed in this window.</td></tr></tbody>';
+
+  document.getElementById('notes').innerHTML = (D.notes||[]).map(function(n){ return '<div>'+esc(n)+'</div>'; }).join('');
+
+  var dlg = document.getElementById('dlg');
+  function field(label, val, e){ if(val==null||val==='') return ''; return '<dt>'+esc(label)+'</dt><dd>'+val+ev(e)+'</dd>'; }
+  function showOpp(o){
+    document.getElementById('dlg-title').textContent = o.name;
+    document.getElementById('dlg-sub').textContent = acctName(o.account)+' · '+o.stage;
+    var h = (o.summary?'<p>'+esc(o.summary)+'</p>':'')+'<dl class="fields">'+
+      field('Stage', esc(o.stage)+(o.stalled?' <span class="badge stalled">Stalled</span>':''), o.stageEvidence)+
+      (o.stalledReason?field('Why stalled', esc(o.stalledReason)):'')+
+      field('Amount', esc(amt(o)), o.amountEvidence)+
+      field('Expected close', o.closeDate?date(o.closeDate):'', o.closeEvidence)+
+      field('Next step', esc(o.nextStep||''))+
+      field('Last activity', date(o.lastActivity))+
+      field('Days in stage', o.daysInStage!=null?esc(o.daysInStage):'')+'</dl>';
+    if((o.contacts||[]).length) h += '<h2>People</h2><ul>'+o.contacts.map(function(c){ return '<li>'+esc(c.name)+' <span class="muted small">'+esc(c.email)+'</span>'+(c.role?' · '+esc(c.role):'')+'</li>'; }).join('')+'</ul>';
+    if((o.risks||[]).length) h += '<h2>Risks</h2><ul>'+o.risks.map(function(r){ return '<li>'+esc(r.text)+ev(r)+'</li>'; }).join('')+'</ul>';
+    if((o.timeline||[]).length) h += '<h2>Timeline</h2><ul class="tl">'+o.timeline.map(function(t){ return '<li><span>'+date(t.date)+'</span><span class="muted">'+esc(t.source)+'</span><span>'+esc(t.text)+'</span></li>'; }).join('')+'</ul>';
+    document.getElementById('dlg-body').innerHTML = h; dlg.showModal();
+  }
+  function showAcct(a){
+    document.getElementById('dlg-title').textContent = a.name;
+    document.getElementById('dlg-sub').textContent = a.domain;
+    var mine = opps.filter(function(o){ return o.account===a.domain; });
+    var h = (a.summary?'<p>'+esc(a.summary)+'</p>':'')+'<dl class="fields">'+
+      field('Status', esc(a.status||''))+field('Relationship', esc(a.relationship||''))+
+      field('Last activity', date(a.lastActivity))+field('Next meeting', date(a.nextMeeting))+
+      field('Contacts', a.contacts!=null?esc(a.contacts):'')+'</dl>';
+    if(mine.length) h += '<h2>Opportunities</h2><ul>'+mine.map(function(o){ return '<li><a href="#" data-opp="'+esc(o.id)+'">'+esc(o.name)+'</a> · '+esc(o.stage)+(amt(o)?' · '+esc(amt(o)):'')+'</li>'; }).join('')+'</ul>';
+    document.getElementById('dlg-body').innerHTML = h; dlg.showModal();
+  }
+  document.getElementById('dlg-close').onclick = function(){ dlg.close(); };
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('[data-opp],[data-acct]'); if(!t) return;
+    e.preventDefault();
+    if(t.dataset.opp && byId[t.dataset.opp]){ if(dlg.open) dlg.close(); showOpp(byId[t.dataset.opp]); }
+    else if(t.dataset.acct && acctBy[t.dataset.acct]) showAcct(acctBy[t.dataset.acct]);
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Enter' && e.target.classList && e.target.classList.contains('card')) e.target.click(); });
+
+  document.querySelectorAll('.tab').forEach(function(b){
+    b.onclick = function(){
+      document.querySelectorAll('.tab').forEach(function(x){ x.setAttribute('aria-selected', x===b?'true':'false'); });
+      ['board','attention','accounts','closed'].forEach(function(v){ document.getElementById('view-'+v).hidden = (v!==b.dataset.view); });
+    };
+  });
+})();
+</script>
+</body>
+</html>
