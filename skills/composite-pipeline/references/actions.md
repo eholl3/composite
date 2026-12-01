@@ -21,15 +21,15 @@ closed deal.
 |---|---|---|---|
 | `reply_owed` | The buyer's most recent message in a deal thread asks for or expects something and the seller has not answered for 2+ days | That message | 40 |
 | `commitment_due` | The seller made a commitment ("I'll send the SOW Friday", a Fellow action item assigned to the seller) with no later message or file fulfilling it, and it is due or has no date and is 3+ days old | The email or action item | 36 |
-| `signature_pending` | A contract envelope for the deal is sent or delivered and has not been completed for 3+ days | The envelope and its status | 34 |
+| `signature_pending` | A DocuSign envelope or an Ironclad contract for the deal has been out for signature for 3+ days and is not completed | The envelope or contract and its status | 34 |
 | `risk` | A risk on the deal (competitor named, budget or timing objection, new decision maker, champion silent) has no later message from the seller addressing it | The risk's quote | 30 |
 | `buyer_silent` | The deal is stalled because the seller's last message has had no reply for 7+ days | The seller's unanswered message | 25 |
 | `no_next_step` | No future meeting with the account and no open commitment in either direction | The last activity | 20 |
 | `missing_decision_maker` | The deal is at Proposal or Negotiation and no contact has the decision maker role | The proposal or contract item | 15 |
 | `meeting_prep` | A meeting with the account is in the next 3 days | The calendar event | 10 |
 
-Contract envelopes come from whichever e-signature or contract source is
-connected. `buyer_silent` and `no_next_step` do not both fire for one deal: use
+A contract seen in both DocuSign and Ironclad gives one action, not two.
+`buyer_silent` and `no_next_step` do not both fire for one deal: use
 `buyer_silent` when the seller is the one waiting for a reply.
 
 The points reflect how directly the action removes what is holding the deal up.
