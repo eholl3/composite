@@ -31,6 +31,7 @@ body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-a
 header{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
 h1{font-size:20px;margin:0}
 h2{font-size:15px;margin:0 0 10px}
+a{color:var(--accent)}
 .muted{color:var(--muted)}
 .small{font-size:12px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -65,7 +66,21 @@ th{font-size:12px;color:var(--muted);font-weight:600}
 tbody tr{cursor:pointer} tbody tr:hover{background:var(--surface-2)}
 .num{text-align:right;font-variant-numeric:tabular-nums}
 .table-scroll{overflow-x:auto}
-.attn li{margin-bottom:10px} .attn{padding-left:18px;margin:0}
+.actions{margin-bottom:18px}
+.actions-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:6px}
+.actions-h h2{margin:0}
+.act{list-style:none;margin:0;padding:0}
+.act li{display:grid;grid-template-columns:28px 1fr auto;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.act li:first-child{border-top:0}
+.act .n{font-weight:650;font-variant-numeric:tabular-nums;color:var(--muted);text-align:right}
+.act .do{font-weight:600}
+.act .why{color:var(--muted);font-size:12px;margin-top:2px}
+.badge.p-high{background:var(--accent);color:var(--surface)}
+.badge.p-medium{background:var(--accent-soft);color:var(--accent)}
+.badge.p-low{background:var(--surface-2);color:var(--muted)}
+.linkbtn{background:none;border:0;padding:0;font:inherit;font-size:12px;color:var(--accent);cursor:pointer;text-decoration:underline}
+details.how{margin-top:8px} details.how summary{cursor:pointer;color:var(--accent)}
+details.how table{margin-top:6px} details.how td,details.how th{padding:4px 6px}
 .notes{margin-top:18px}
 dialog{border:1px solid var(--line);border-radius:12px;padding:0;max-width:720px;width:calc(100% - 32px);background:var(--surface);color:var(--text)}
 dialog::backdrop{background:rgba(0,0,0,.35)}
@@ -79,7 +94,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 .ev q{font-style:italic}
 .tl{list-style:none;padding:0;margin:0}
 .tl li{padding:6px 0;border-bottom:1px dashed var(--line);display:grid;grid-template-columns:90px 80px 1fr;gap:8px}
-@media (max-width:600px){.fields{grid-template-columns:1fr}.tl li{grid-template-columns:1fr}}
+@media (max-width:600px){.fields{grid-template-columns:1fr}.tl li{grid-template-columns:1fr}.act li{grid-template-columns:22px 1fr}.act .p{grid-column:2}}
 </style>
 </head>
 <body>
@@ -100,7 +115,8 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     {"name": "Teams", "status": "ok"},
     {"name": "SharePoint", "status": "ok"},
     {"name": "Fellow", "status": "missing", "note": "Meeting notes and action items aren't included."},
-    {"name": "DocuSign", "status": "error", "note": "Sign-in expired; contract status not read."}
+    {"name": "DocuSign", "status": "error", "note": "Sign-in expired; contract status not read."},
+    {"name": "Ironclad", "status": "ok"}
   ],
   "opportunities": [
     {
@@ -121,7 +137,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     },
     {
       "id": "o2", "name": "Contoso: Platform expansion", "account": "contoso.example",
-      "stage": "Negotiation", "amount": null, "amountText": "$90k to $120k",
+      "stage": "Negotiation", "amount": null, "amountText": "$90k to $120k", "amountLow": 90000,
       "amountEvidence": {"source": "Outlook email", "item": "Budget", "date": "2026-11-05", "quote": "budget is somewhere between 90 and 120", "confidence": "medium"},
       "stageEvidence": {"source": "Outlook email", "item": "MSA redlines", "date": "2026-11-12", "quote": "Legal has returned the MSA with comments.", "confidence": "medium"},
       "nextStep": "Reply to legal's redlines (you owe a response)", "lastActivity": "2026-11-12", "daysInStage": 18, "stalled": true, "stalledReason": "Your reply on redlines is 18 days overdue",
@@ -142,9 +158,15 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
     {"domain": "contoso.example", "name": "Contoso", "status": "customer", "relationship": "cooling", "lastActivity": "2026-11-12", "nextMeeting": null, "contacts": 3, "openDeals": 1, "openAmount": null, "summary": "Expansion stuck on redlines."},
     {"domain": "fabrikam.example", "name": "Fabrikam", "status": "prospect", "relationship": "steady", "lastActivity": "2026-11-21", "nextMeeting": null, "contacts": 1, "openDeals": 1, "openAmount": null, "summary": "New conversation after an intro call."}
   ],
-  "attention": [
-    {"opportunity": "o2", "reason": "Your reply on MSA redlines is 18 days overdue", "next": "Respond to Lee Park's redlines"},
-    {"opportunity": "o3", "reason": "Demo requested Nov 21, nothing scheduled", "next": "Propose demo times to Ari Cole"}
+  "actions": [
+    {"opportunity": "o3", "type": "no_next_step", "action": "Propose demo times to Ari Cole", "reason": "Demo requested on the Nov 21 intro call, nothing scheduled", "since": "2026-11-21",
+     "evidence": {"source": "Outlook calendar", "item": "Intro call", "date": "2026-11-21", "quote": "Intro call: Fabrikam x YourCo", "confidence": "medium"}},
+    {"opportunity": "o2", "type": "reply_owed", "action": "Reply to Lee Park's MSA redlines", "reason": "Legal returned the MSA on Nov 12 and you have not replied for 18 days", "since": "2026-11-12",
+     "evidence": {"source": "Outlook email", "item": "MSA redlines", "date": "2026-11-12", "quote": "Legal has returned the MSA with comments.", "confidence": "high"}},
+    {"opportunity": "o1", "type": "risk", "action": "Ask Dana Ruiz what the other vendor's trial is being judged on", "reason": "A competitor's trial was mentioned on Nov 20", "since": "2026-11-20",
+     "evidence": {"source": "Teams", "item": "Northwind deal chat", "date": "2026-11-20", "quote": "We're also looking at another vendor's trial.", "confidence": "low"}},
+    {"opportunity": "o1", "type": "meeting_prep", "action": "Prepare for the Dec 3 pricing review with Sam Ito", "reason": "Pricing review with the decision maker is in 3 days", "since": "2026-11-26",
+     "evidence": {"source": "Outlook calendar", "item": "Pricing review", "date": "2026-12-03", "confidence": "high"}}
   ],
   "notes": ["Accounts shown: 3 of 3 with two-way contact in the window.", "Corrections you give in chat apply to this conversation only; Composite stores nothing."]
 }
@@ -161,15 +183,20 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 
   <section class="kpis" id="kpis" aria-label="Summary"></section>
 
+  <section class="panel actions" aria-labelledby="actions-title">
+    <div class="actions-h"><h2 id="actions-title">Suggested actions</h2><span class="muted small">Highest likely impact on winning a deal first</span></div>
+    <ol class="act" id="actions"></ol>
+    <div id="actions-more"></div>
+    <details class="how small muted"><summary>How this is ranked</summary><div id="actions-how"></div></details>
+  </section>
+
   <nav class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-view="board">Pipeline</button>
-    <button class="tab" role="tab" aria-selected="false" data-view="attention">Needs attention</button>
     <button class="tab" role="tab" aria-selected="false" data-view="accounts">Accounts</button>
     <button class="tab" role="tab" aria-selected="false" data-view="closed">Closed</button>
   </nav>
 
   <section id="view-board"><div class="board" id="board"></div></section>
-  <section id="view-attention" hidden><div class="panel"><ol class="attn" id="attn"></ol></div></section>
   <section id="view-accounts" hidden><div class="panel table-scroll"><table id="acct"></table></div></section>
   <section id="view-closed" hidden><div class="panel table-scroll"><table id="closed"></table></div></section>
 
@@ -207,10 +234,65 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   var open = opps.filter(function(o){ return OPEN.indexOf(o.stage)>=0; });
   var known = open.filter(function(o){ return o.amount!=null; });
   var total = known.reduce(function(s,o){ return s+o.amount; },0);
+  // Suggested actions. The order is computed here, from the rule in references/actions.md,
+  // so it comes out the same on every run. Keep the two in step.
+  var TYPES = {
+    reply_owed:             [40, 'Buyer is waiting on your reply'],
+    commitment_due:         [36, 'You promised this and it is still open'],
+    signature_pending:      [34, 'Contract is out and not signed'],
+    risk:                   [30, 'A risk to the deal needs an answer'],
+    buyer_silent:           [25, 'Buyer has gone quiet'],
+    no_next_step:           [20, 'No next step is booked'],
+    missing_decision_maker: [15, 'No decision maker is involved yet'],
+    meeting_prep:           [10, 'A meeting is coming up']
+  };
+  var STAGE_PTS = {Negotiation:25, Proposal:20, Evaluation:14, Discovery:8, Conversation:4};
+  function rankAmt(o){ return o.amount!=null ? o.amount : (o.amountLow!=null ? o.amountLow : null); }
+  var maxAmt = open.reduce(function(m,o){ var v=rankAmt(o); return v!=null && v>m ? v : m; },0);
+  var now = gen && !isNaN(gen) ? gen : new Date();
+  function daysTo(d){ if(!d) return null; var x=new Date(d+(d.length===10?'T00:00:00':'')); return isNaN(x)?null:Math.ceil((x-now)/864e5); }
+  function scoreAction(a){
+    var o = byId[a.opportunity], t = TYPES[a.type] || [15, 'Other'];
+    var v = rankAmt(o), valPts = (v!=null && maxAmt>0) ? Math.max(5, Math.round(20*v/maxAmt)) : 8;
+    var d = daysTo(o.closeDate), timePts = d==null ? 0 : (d<=14 ? 15 : (d<=30 ? 10 : (d<=60 ? 5 : 0)));
+    var timeTxt = d==null ? 'no close date' : (d<0 ? 'close date passed' : 'closes in '+d+' days');
+    var s = t[0] + (STAGE_PTS[o.stage]||0) + valPts + timePts;
+    return {a:a, o:o, score:s, label: s>=70?'High':(s>=45?'Medium':'Low'), v:v, d:d,
+      parts: t[1]+' ('+t[0]+') · '+o.stage+' ('+(STAGE_PTS[o.stage]||0)+') · '+(amt(o)||'no amount')+' ('+valPts+') · '+timeTxt+' ('+timePts+')'};
+  }
+  var ranked = (D.actions||[]).filter(function(a){ var o=byId[a.opportunity]; return o && OPEN.indexOf(o.stage)>=0; }).map(scoreAction);
+  ranked.sort(function(x,y){
+    return (y.score-x.score) || ((y.v||0)-(x.v||0)) || ((x.d==null?1e9:x.d)-(y.d==null?1e9:y.d)) ||
+      String(x.a.since||'9999').localeCompare(String(y.a.since||'9999'));
+  });
+  var byOpp = {}; ranked.forEach(function(r,i){ r.rank=i+1; (byOpp[r.a.opportunity]=byOpp[r.a.opportunity]||[]).push(r); });
+  var TOP = 5, showAll = false;
+  function actionLi(r){
+    return '<li><span class="n">'+r.rank+'</span><div><div class="do">'+esc(r.a.action)+'</div>'+
+      '<div class="small"><a href="#" data-opp="'+esc(r.o.id)+'">'+esc(r.o.name)+'</a>'+(r.a.reason?' · '+esc(r.a.reason):'')+'</div>'+
+      ev(r.a.evidence)+'<div class="why">Why this rank: '+esc(r.parts)+'</div></div>'+
+      '<span class="p"><span class="badge p-'+r.label.toLowerCase()+'" title="Priority score '+r.score+' of 100">'+r.label+' · '+r.score+'</span></span></li>';
+  }
+  function renderActions(){
+    var list = showAll ? ranked : ranked.slice(0,TOP);
+    document.getElementById('actions').innerHTML = ranked.length ? list.map(actionLi).join('') : '<li class="muted" style="display:block">No suggested actions right now.</li>';
+    document.getElementById('actions-more').innerHTML = ranked.length>TOP ? '<button class="linkbtn" id="actions-toggle">'+(showAll?'Show top '+TOP:'Show all '+ranked.length)+'</button>' : '';
+    var b = document.getElementById('actions-toggle'); if(b) b.onclick = function(){ showAll=!showAll; renderActions(); };
+  }
+  renderActions();
+  document.getElementById('actions-how').innerHTML =
+    '<p>Each action gets a priority score out of 100. It is a ranking aid built from the facts below, not a win probability or a forecast. Composite only suggests: you take the action yourself in Outlook, Teams or your contract tool.</p>'+
+    '<table><thead><tr><th>Part</th><th>Points</th></tr></thead><tbody>'+
+    '<tr><td>What is holding the deal up (up to 40)</td><td>'+Object.keys(TYPES).map(function(k){ return esc(TYPES[k][1])+' '+TYPES[k][0]; }).join('; ')+'</td></tr>'+
+    '<tr><td>How close the deal is to a win (up to 25)</td><td>'+OPEN.slice().reverse().map(function(s){ return s+' '+STAGE_PTS[s]; }).join('; ')+'</td></tr>'+
+    '<tr><td>Deal value (up to 20)</td><td>In proportion to your largest open deal, 5 at least; 8 when no source states an amount; the low end of a range</td></tr>'+
+    '<tr><td>Close date the buyer stated (up to 15)</td><td>Within 14 days or already passed 15; within 30 days 10; within 60 days 5; none stated 0</td></tr>'+
+    '</tbody></table><p>70 and over is High, 45 to 69 Medium, under 45 Low. Ties go to the larger deal, then the nearer close date, then the action that has waited longest.</p>';
+
   var kp = [
     [open.length, 'Open deals'],
     [money(total), 'Known open value'+(open.length-known.length? ' · '+(open.length-known.length)+' without an amount':'')],
-    [(D.attention||[]).length, 'Need attention'],
+    [ranked.length, 'Suggested actions'],
     [accts.length, 'Active accounts']
   ];
   document.getElementById('kpis').innerHTML = kp.map(function(k){ return '<div class="kpi"><div class="v">'+esc(k[0])+'</div><div class="l">'+esc(k[1])+'</div></div>'; }).join('');
@@ -226,12 +308,6 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
         (o.nextStep?'<div class="small" style="margin-top:6px">Next: '+esc(o.nextStep)+'</div>':'')+'</div>';
       }).join('') + (cs.length?'':'<div class="muted small" style="padding:4px">None</div>') + '</div>';
   }).join('');
-
-  var at = D.attention||[];
-  document.getElementById('attn').innerHTML = at.length ? at.map(function(a){
-    var o = byId[a.opportunity]||{};
-    return '<li><a href="#" data-opp="'+esc(a.opportunity)+'"><strong>'+esc(o.name||a.opportunity)+'</strong></a><div>'+esc(a.reason)+'</div>'+(a.next?'<div class="muted small">Next: '+esc(a.next)+'</div>':'')+'</li>';
-  }).join('') : '<li class="muted">Nothing needs attention right now.</li>';
 
   document.getElementById('acct').innerHTML = '<thead><tr><th>Account</th><th>Status</th><th>Relationship</th><th>Last activity</th><th>Next meeting</th><th class="num">Contacts</th><th class="num">Open deals</th><th class="num">Open value</th></tr></thead><tbody>'+
     accts.map(function(a){ return '<tr data-acct="'+esc(a.domain)+'"><td><strong>'+esc(a.name)+'</strong><div class="muted small">'+esc(a.domain)+'</div></td><td>'+esc(a.status||'')+'</td><td>'+esc(a.relationship||'')+'</td><td>'+date(a.lastActivity)+'</td><td>'+date(a.nextMeeting)+'</td><td class="num">'+esc(a.contacts==null?'':a.contacts)+'</td><td class="num">'+esc(a.openDeals==null?'':a.openDeals)+'</td><td class="num">'+money(a.openAmount)+'</td></tr>'; }).join('')+'</tbody>';
@@ -256,6 +332,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
       field('Next step', esc(o.nextStep||''))+
       field('Last activity', date(o.lastActivity))+
       field('Days in stage', o.daysInStage!=null?esc(o.daysInStage):'')+'</dl>';
+    if((byOpp[o.id]||[]).length) h += '<h2>Suggested actions</h2><ul>'+byOpp[o.id].map(function(r){ return '<li>'+esc(r.a.action)+' <span class="badge p-'+r.label.toLowerCase()+'">#'+r.rank+' · '+r.label+'</span>'+(r.a.reason?'<div class="muted small">'+esc(r.a.reason)+'</div>':'')+ev(r.a.evidence)+'</li>'; }).join('')+'</ul>';
     if((o.contacts||[]).length) h += '<h2>People</h2><ul>'+o.contacts.map(function(c){ return '<li>'+esc(c.name)+' <span class="muted small">'+esc(c.email)+'</span>'+(c.role?' · '+esc(c.role):'')+'</li>'; }).join('')+'</ul>';
     if((o.risks||[]).length) h += '<h2>Risks</h2><ul>'+o.risks.map(function(r){ return '<li>'+esc(r.text)+ev(r)+'</li>'; }).join('')+'</ul>';
     if((o.timeline||[]).length) h += '<h2>Timeline</h2><ul class="tl">'+o.timeline.map(function(t){ return '<li><span>'+date(t.date)+'</span><span class="muted">'+esc(t.source)+'</span><span>'+esc(t.text)+'</span></li>'; }).join('')+'</ul>';
@@ -284,7 +361,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   document.querySelectorAll('.tab').forEach(function(b){
     b.onclick = function(){
       document.querySelectorAll('.tab').forEach(function(x){ x.setAttribute('aria-selected', x===b?'true':'false'); });
-      ['board','attention','accounts','closed'].forEach(function(v){ document.getElementById('view-'+v).hidden = (v!==b.dataset.view); });
+      ['board','accounts','closed'].forEach(function(v){ document.getElementById('view-'+v).hidden = (v!==b.dataset.view); });
     };
   });
 })();

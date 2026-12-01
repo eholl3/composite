@@ -11,15 +11,20 @@ pipeline on demand from the tools they already use, and keeps nothing.
 | Teams chat | Microsoft 365 | Optional |
 | SharePoint / OneDrive proposals | Microsoft 365 | Optional |
 | Meeting notes and action items | Fellow.ai | Optional |
-| Contracts out for signature | Docusign | Optional |
+| Contracts out for signature and signed | Docusign | Optional |
+| Contracts in review, out for signature and signed | Ironclad Contracts | Optional |
 
 Each seller connects their own accounts in Claude (Settings > Connectors).
 Composite works with whatever is connected and shows on the dashboard which
 sources are missing and what they would add.
 
+DocuSign and Ironclad are alternatives for contract status. A seller can
+connect either one or both; when both are connected, a contract that appears in
+both is counted once.
+
 ## Commands
 
-- `/pipeline [window]`: the full dashboard (pipeline board, needs attention, accounts, closed)
+- `/pipeline [window]`: the full dashboard (suggested actions in priority order, pipeline board, accounts, closed)
 - `/account <company or domain>`: one account in depth
 - `/deal <company or deal>`: one opportunity, with the evidence for each field
 - `/contact <name or email>`: one person and their role in your deals
@@ -35,10 +40,12 @@ Plain questions work too: "what's going on with Northwind?", "which deals are st
 - **Derived, never invented.** No field without a source; no forecast or win probability.
 - **Evidence on every inferred value**, with a confidence marker.
 
-## Version 0.1 limits
+## Version 0.2 limits
 
 Sellers only (no manager view). Fixed six-stage pipeline. No billing, revenue
-or company enrichment yet. E-signature is DocuSign only.
+or company enrichment yet. Contract status comes from DocuSign and Ironclad
+only. Ironclad is read through its plain-language search, so what Composite
+sees depends on what that search returns for the signed-in seller.
 
 ## Layout
 
@@ -51,5 +58,6 @@ skills/composite-pipeline/
   references/matching.md        identity rules for people and accounts
   references/stages.md          opportunity detection, stages, amount, close date, stalled
   references/fields.md          every field on each record and where it comes from
+  references/actions.md         suggested actions: what triggers each, and how they are ranked
   assets/dashboard-template.html  the dashboard page Claude fills with data
 ```

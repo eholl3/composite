@@ -6,7 +6,8 @@ the dashboard will show a different list each time. Apply these rules exactly.
 ## People
 
 1. An email address is a person. The same address in Outlook, a calendar invite,
-   a Fellow participant list, a DocuSign recipient or a Teams profile is the same
+   a Fellow participant list, a DocuSign recipient, an Ironclad signer or a Teams
+   profile is the same
    person.
 2. Two addresses merge into one person only when a signature or display name
    clearly ties them together (same full name and same company).
@@ -28,7 +29,7 @@ the dashboard will show a different list each time. Apply these rules exactly.
 3. The seller's own domain(s) are colleagues, never accounts.
 4. Show a domain as an account only with two-way contact, and not when it is a
    newsletter, notification, no-reply or automated sender, or a tool vendor
-   sending system mail (for example docusign.net, microsoft.com notifications).
+   sending system mail (for example docusign.net, ironcladapp.com, microsoft.com notifications).
 5. Account name: the company name in signatures from that domain; otherwise the
    domain with its suffix removed and capitalized ("acme.com" → "Acme").
 6. Obvious same-company domains (acme.com and acme.co.uk with the same signature
@@ -42,9 +43,31 @@ the dashboard will show a different list each time. Apply these rules exactly.
 |---|---|---|
 | Meeting (Outlook or Fellow) | An attendee is on the account's domain | High |
 | DocuSign envelope | A recipient is on the account's domain | High |
-| SharePoint proposal | Its file name contains the account name or domain stem, or the client name inside the document matches the account name or domain ("Acme", "Acme Corp", "acme.com" all match) | Medium; high when the same document also went out in DocuSign to someone at that domain |
+| Ironclad contract | A signer or counterparty contact returned by the search is on the account's domain | High |
+| Ironclad contract | No signer email returned, but the counterparty name matches the account name or domain stem ("Acme", "Acme Corp", "Acme, Inc." all match "acme.com") | Medium |
+| SharePoint proposal | Its file name contains the account name or domain stem, or the client name inside the document matches the account name or domain ("Acme", "Acme Corp", "acme.com" all match) | Medium; high when the same document also went out in DocuSign, or is an Ironclad contract, with someone at that domain |
 | Teams message | Names the company or a contact, or sits in a chat or channel named for the account | Low; never sets stage or amount |
 
-When a proposal or envelope matches an account with more than one open
+An Ironclad contract whose counterparty matches no account found from email or
+calendar does not create an account or an opportunity. Leave it out, and if
+the user asks about that company, say what Ironclad shows.
+
+When a proposal, envelope or Ironclad contract matches an account with more than one open
 opportunity, attach it to the opportunity with the most recent activity, and
 say so in its evidence.
+
+## The same contract in DocuSign and Ironclad
+
+Companies often send Ironclad contracts out for signature through DocuSign, so
+with both connected one contract can show up in each. Treat an envelope and an
+Ironclad contract as the same document when they are with the same account and
+either their document or agreement names match (ignoring version suffixes and
+file extensions), or they share a signer and their sent or signed dates fall
+within three days of each other.
+
+For a merged pair, show one timeline entry citing both sources. DocuSign's
+envelope status decides whether it is out for signature, signed, declined or
+voided. Ironclad supplies what DocuSign does not have: the review and approval
+steps before sending, and the contract value when the envelope carries none.
+When unsure whether two items are the same, keep them apart and never add
+their values together.

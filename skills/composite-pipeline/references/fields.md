@@ -14,7 +14,7 @@ evidence and a confidence). Leave any field off when no source supplies it.
 | Last activity | Most recent email either way, or meeting held | S |
 | Next meeting | Earliest future calendar event with an attendee from the domain | S |
 | Relationship | strong / steady / cooling / cold, from recency, frequency, two-way reply rate and number of contacts | C |
-| Status | prospect, customer, former, partner or vendor, from thread language and completed DocuSign envelopes | I |
+| Status | prospect, customer, former, partner or vendor, from thread language, completed DocuSign envelopes and signed Ironclad contracts | I |
 | Open opportunities | Count and total of known amounts | I |
 | Summary | Two or three sentences on where things stand, from the last 30 days | I |
 | Open commitments | Fellow action items and unfulfilled email promises either way | I |
@@ -39,9 +39,20 @@ evidence and a confidence). Leave any field off when no source supplies it.
 | Account, contacts involved | Domain of external participants; their roles | S / I |
 | Stage | `stages.md` | I |
 | Amount | `stages.md` | I |
-| Expected close | Buyer-stated date, or DocuSign completion | I |
+| Expected close | Buyer-stated date, or DocuSign completion or Ironclad signed date | I |
 | Next step | Next meeting, or open commitment | I |
 | Last activity, days in stage, stalled | Dates of the evidence | C |
 | Risks | Objections, competitors, budget or timing concerns | I |
 | Summary | Where the deal stands and what happens next | I |
-| Timeline | The threads, meetings, proposals and envelopes in the cluster | S |
+| Timeline | The threads, meetings, proposals, envelopes and Ironclad contracts in the cluster | S |
+
+## Suggested action
+
+| Field | Derived from | Kind |
+|---|---|---|
+| Opportunity | The open opportunity the action would move | S |
+| Type | The trigger that fired, from the table in `actions.md` | I |
+| Action | What to do, in one imperative sentence naming the person | I |
+| Reason, since | What happened and the date it has been waiting from | I |
+| Evidence | The email, meeting, envelope or note behind the trigger | S |
+| Priority score and rank | Computed by the dashboard from `actions.md` | C |
