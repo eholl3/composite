@@ -9,5 +9,5 @@ $ARGUMENTS
 Resolve the name to an email domain (ask only if two domains fit equally well).
 Read up to 12 months for this account only. Show its fields, contacts,
 opportunities with evidence, open commitments, and one merged timeline of
-emails, meetings, proposals, envelopes and Teams mentions. Read only; store
+emails, meetings, proposals, envelopes, Ironclad contracts and Teams mentions. Read only; store
 nothing.

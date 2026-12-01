@@ -1,5 +1,5 @@
 ---
-description: Build your pipeline dashboard from your connected Outlook, Teams, SharePoint, Fellow and DocuSign
+description: Build your pipeline dashboard from your connected Outlook, Teams, SharePoint, Fellow, and DocuSign or Ironclad
 argument-hint: "[optional window, e.g. 'this quarter' or 'last 30 days']"
 ---
 
