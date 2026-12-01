@@ -24,7 +24,7 @@ both is counted once.
 
 ## Commands
 
-- `/pipeline [window]`: the full dashboard (pipeline board, needs attention, accounts, closed)
+- `/pipeline [window]`: the full dashboard (suggested actions in priority order, pipeline board, accounts, closed)
 - `/account <company or domain>`: one account in depth
 - `/deal <company or deal>`: one opportunity, with the evidence for each field
 - `/contact <name or email>`: one person and their role in your deals
@@ -58,5 +58,6 @@ skills/composite-pipeline/
   references/matching.md        identity rules for people and accounts
   references/stages.md          opportunity detection, stages, amount, close date, stalled
   references/fields.md          every field on each record and where it comes from
+  references/actions.md         suggested actions: what triggers each, and how they are ranked
   assets/dashboard-template.html  the dashboard page Claude fills with data
 ```

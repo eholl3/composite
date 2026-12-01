@@ -124,6 +124,8 @@ opportunity detection, stages, amounts and close dates. In short:
 - **One contract, counted once.** When DocuSign and Ironclad both show the same
   document, merge them as described in `references/matching.md`.
 - **Stage** = the furthest evidence reached, from the fixed six-stage table.
+- **Suggested action** = one thing the seller can do now to move an open
+  opportunity toward a win, found and ranked by `references/actions.md`.
 
 Fields for each record are listed in `references/fields.md`.
 
@@ -134,14 +136,18 @@ Copy the template unchanged except for the `COMPOSITE_DATA` JSON block, which yo
 replace with the assembled data, following the shape of the fictional sample in
 that block exactly (same keys; leave a key out or null when no source supplies
 it). Keep `sources` complete, with status `ok`, `missing` or `error` and a note.
+Fill `actions` with the suggested actions from `references/actions.md`, each
+with its `type`, the open opportunity it belongs to, and its evidence. List them
+in any order and do not add a score: the page ranks them itself from the type
+and the deal's stage, amount and close date, so the order is the same every run.
 Where the host supports artifacts, publish it as an artifact; otherwise save the
 HTML file only if the user asks, and otherwise summarize in chat.
 
 Then reply in chat with a short brief, no more than about eight lines:
 - open pipeline: number of deals and total of the amounts known, noting how many
   have no amount;
-- deals that need attention (stalled, unanswered, close date near), with the
-  next step for each;
+- the top three suggested actions, in the dashboard's order (work the score out
+  from `references/actions.md`), each with its deal and the reason;
 - sources not connected or not readable, in one line.
 
 For a narrow question ("what's happening with Acme?", "who haven't I replied
@@ -156,6 +162,14 @@ conversation, re-render if a dashboard is open, and say plainly that Composite
 keeps nothing, so the correction disappears when the conversation ends. The
 lasting fix is in the source: a later email, Fellow note or proposal that states
 it plainly will win over older evidence next time.
+
+## Suggested actions are suggestions
+
+Composite never carries out an action. If the user says "do the first one",
+"send that reply" or "book the demo", do not call any tool that writes. Offer the
+wording in chat for them to send themselves, and say where to do it. The
+priority score is a ranking aid, never a win probability; do not describe it as
+a chance of winning.
 
 ## What to say when asked what Composite can't do
 

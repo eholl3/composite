@@ -45,3 +45,14 @@ evidence and a confidence). Leave any field off when no source supplies it.
 | Risks | Objections, competitors, budget or timing concerns | I |
 | Summary | Where the deal stands and what happens next | I |
 | Timeline | The threads, meetings, proposals, envelopes and Ironclad contracts in the cluster | S |
+
+## Suggested action
+
+| Field | Derived from | Kind |
+|---|---|---|
+| Opportunity | The open opportunity the action would move | S |
+| Type | The trigger that fired, from the table in `actions.md` | I |
+| Action | What to do, in one imperative sentence naming the person | I |
+| Reason, since | What happened and the date it has been waiting from | I |
+| Evidence | The email, meeting, envelope or note behind the trigger | S |
+| Priority score and rank | Computed by the dashboard from `actions.md` | C |
