@@ -1,10 +1,16 @@
 {
   "name": "composite",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "A CRM you never fill in. Composite builds a seller's accounts, contacts and pipeline on demand from their connected Outlook, Teams, SharePoint, Fellow, and DocuSign or Ironclad. Read only, stores nothing.",
   "icon": "./icon.png",
   "author": {
     "name": "Composite"
   },
+  "homepage": "https://github.com/eholl3/composite",
+  "repository": "https://github.com/eholl3/composite",
+  "documentationUrl": "https://github.com/eholl3/composite/blob/main/README.md",
+  "supportUrl": "https://github.com/eholl3/composite/blob/main/SUPPORT.md",
+  "privacyPolicyUrl": "https://github.com/eholl3/composite/blob/main/PRIVACY.md",
+  "termsOfServiceUrl": "https://github.com/eholl3/composite/blob/main/TERMS.md",
   "keywords": ["crm", "pipeline", "sales", "accounts", "opportunities", "outlook", "fellow", "docusign", "ironclad", "contracts"]
 }
