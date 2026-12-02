@@ -131,7 +131,10 @@ Fields for each record are listed in `references/fields.md`.
 
 ## Step 5: render the dashboard
 
-Render the result as an HTML page built from `assets/dashboard-template.html`.
+Render the result as an HTML page built from the template in
+`assets/dashboard-template.md`. That file holds the whole page inside one
+fenced `html` code block: the page is everything between the fence lines, from
+`<!doctype html>` to `</html>`, without the fence lines or the notes above them.
 Copy the template unchanged except for the `COMPOSITE_DATA` JSON block, which you
 replace with the assembled data, following the shape of the fictional sample in
 that block exactly (same keys; leave a key out or null when no source supplies

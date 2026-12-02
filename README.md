@@ -59,5 +59,5 @@ skills/composite-pipeline/
   references/stages.md          opportunity detection, stages, amount, close date, stalled
   references/fields.md          every field on each record and where it comes from
   references/actions.md         suggested actions: what triggers each, and how they are ranked
-  assets/dashboard-template.html  the dashboard page Claude fills with data
+  assets/dashboard-template.md  the dashboard page Claude fills with data
 ```

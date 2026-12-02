@@ -1,3 +1,12 @@
+# Dashboard template
+
+This file holds the Composite dashboard page. The HTML between the two code
+fence lines below is the template: use it exactly as written, from
+`<!doctype html>` to `</html>`, leaving out this heading, these notes and the
+fence lines themselves. Replace only the `COMPOSITE_DATA` JSON block with the
+assembled data, as `SKILL.md` step 5 describes.
+
+```html
 <!doctype html>
 <html lang="en">
 <head>
@@ -368,3 +377,4 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 </script>
 </body>
 </html>
+```

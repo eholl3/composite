@@ -84,4 +84,4 @@ end as a number, alongside `amountText`.
 ## Changing the rule
 
 The points live in two places that must match: the tables above and the `TYPES`
-and `STAGE_PTS` values in `assets/dashboard-template.html`.
+and `STAGE_PTS` values in `assets/dashboard-template.md`.
