@@ -40,6 +40,12 @@ Plain questions work too: "what's going on with Northwind?", "which deals are st
 - **Derived, never invented.** No field without a source; no forecast or win probability.
 - **Evidence on every inferred value**, with a confidence marker.
 
+## Privacy, terms and support
+
+- [Privacy Policy](PRIVACY.md)
+- [Terms of Service](TERMS.md)
+- [Support](SUPPORT.md)
+
 ## Version 0.2 limits
 
 Sellers only (no manager view). Fixed six-stage pipeline. No billing, revenue
@@ -51,6 +57,7 @@ sees depends on what that search returns for the signed-in seller.
 
 ```
 .claude-plugin/plugin.json      manifest
+PRIVACY.md, TERMS.md, SUPPORT.md  the pages the store listing links to
 commands/                       the five slash commands
 skills/composite-pipeline/
   SKILL.md                      the method: rules, read order, assembly, output
