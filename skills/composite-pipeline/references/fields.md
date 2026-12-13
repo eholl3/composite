@@ -9,7 +9,7 @@ evidence and a confidence). Leave any field off when no source supplies it.
 |---|---|---|
 | Name | Company name in signatures from the domain; else the domain stem | S |
 | Domain | The shared email domain | S |
-| Contacts | External addresses on the domain with two-way contact or a shared meeting | S |
+| Contacts | External addresses on the domain with two-way contact or a shared meeting, listed on the dashboard as the account's people with title, phone and last contact; people only copied are marked "also seen" | S |
 | First contact | Earliest email or meeting with anyone on the domain in the window read | S |
 | Last activity | Most recent email either way, or meeting held | S |
 | Next meeting | Earliest future calendar event with an attendee from the domain | S |
@@ -39,7 +39,7 @@ evidence and a confidence). Leave any field off when no source supplies it.
 | Account, contacts involved | Domain of external participants; their roles | S / I |
 | Stage | `stages.md` | I |
 | Amount | `stages.md` | I |
-| Expected close | Buyer-stated date, or DocuSign completion or Ironclad signed date | I |
+| Buyer-stated close | Buyer-stated date, or DocuSign completion or Ironclad signed date. Kept as stated when it has passed | I |
 | Next step | Next meeting, or open commitment | I |
 | Last activity, days in stage, stalled | Dates of the evidence | C |
 | Risks | Objections, competitors, budget or timing concerns | I |

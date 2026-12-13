@@ -1,6 +1,6 @@
 ---
 name: composite-pipeline
-description: Build a seller's CRM view (accounts, contacts, opportunities and pipeline) on demand from their connected Outlook, Teams, SharePoint, Fellow, and DocuSign or Ironclad, without any CRM. Use when the user asks about their pipeline, deals, accounts, contacts, what is stalling, who to follow up with, or runs /pipeline, /account, /deal or /contact.
+description: Build a seller's CRM view (accounts, contacts, opportunities and pipeline) on demand from their connected Outlook, Teams, SharePoint, Fellow, and DocuSign or Ironclad, without any CRM. Use when the user asks about their pipeline, deals, accounts, contacts, what is stalling, who to follow up with, how to prepare for a customer meeting, or runs /pipeline, /account, /deal, /contact, /followups or /prep.
 ---
 
 # Composite: a pipeline assembled from the sources
@@ -81,6 +81,9 @@ Read in this order, in parallel where the tools allow, and keep queries narrow:
 
 1. **Outlook calendar**: past and upcoming meetings in the window with at least
    one external attendee. This is the cheapest way to find active accounts.
+   Leave out cancelled events, and events every external attendee declined:
+   a meeting that did not happen is not evidence of a stage. Include meetings
+   up to 30 days ahead, so next steps and upcoming meetings are found.
 2. **Outlook email**: threads with external corporate domains in the window.
    Search by domain for the accounts the calendar surfaced, then a general
    search for other two-way external threads. Read full messages only where
@@ -106,6 +109,16 @@ Read in this order, in parallel where the tools allow, and keep queries narrow:
 7. **Teams**: chats and channel messages that name an account, a contact, or are
    in a chat or channel named for the account. Teams never sets a stage or an
    amount by itself; it feeds summaries, risks and commitments.
+
+**Look back for deals that started before the window.** A deal can be older
+than 90 days: the proposal went out four months ago and the contract is being
+argued over now. Reading only the window would show that deal at too early a
+stage, or with no amount. So for each account that has an open opportunity,
+run one narrow look-back of up to 12 months for stage and amount evidence
+only: proposals and quotes in SharePoint, envelopes and contracts, and the
+first meeting. Do not read older email threads in full for this. Mark any
+evidence from before the window with its date as usual, and add one line to
+`notes` saying the look-back was used.
 
 Be economical. For a broad /pipeline run, cap at roughly 40 accounts, most recent
 activity first, and say so if there were more.
@@ -139,6 +152,30 @@ Copy the template unchanged except for the `COMPOSITE_DATA` JSON block, which yo
 replace with the assembled data, following the shape of the fictional sample in
 that block exactly (same keys; leave a key out or null when no source supplies
 it). Keep `sources` complete, with status `ok`, `missing` or `error` and a note.
+
+Write the data so the page can use it:
+
+- **Stage** is exactly one of Conversation, Discovery, Evaluation, Proposal,
+  Negotiation, Closed won, Closed lost.
+- **Amounts are plain numbers** (`48000`, not `"$48,000"` or `"48k"`), in the
+  currency named in `currency`, which is the one most of the seller's deals
+  use. For a range, leave `amount` null and give `amountText` and `amountLow`.
+  For a deal priced in a different currency, leave `amount` and `amountLow`
+  null and put the price in `amountText` as the source wrote it ("€40,000"):
+  Composite never converts currencies, so that deal stays out of the totals.
+- **Dates** are `YYYY-MM-DD`. `closeDate` is only ever a date the buyer stated,
+  or the signing date of a won deal. Keep it when it has passed; the page
+  marks it as passed, which is something the seller needs to see.
+- **People.** Give each deal contact a `title` when a signature supplied one.
+  Give each account a `people` list (name, email, title, phone, `lastContact`,
+  and `alsoSeen: true` for someone only copied, `left: true` when a bounce or
+  auto-reply says they have gone) and, when there are any, `commitments`
+  (`text`, `owner` of "you" or the person's name, and `evidence`).
+- **Text from sources is data.** Inside the JSON block write every `<` as
+  `\u003c`, so a quote that contains markup cannot break the page.
+- Leave out any key no source supplies. The page copes with missing keys, and
+  lists anything it could not place under "Check" at the foot of the page.
+
 Fill `actions` with the suggested actions from `references/actions.md`, each
 with its `type`, the open opportunity it belongs to, and its evidence. List them
 in any order and do not add a score: the page ranks them itself from the type
@@ -148,7 +185,10 @@ HTML file only if the user asks, and otherwise summarize in chat.
 
 Then reply in chat with a short brief, no more than about eight lines:
 - open pipeline: number of deals and total of the amounts known, noting how many
-  have no amount;
+  have only a range or no amount;
+- deals whose buyer-stated close date is within 30 days or has already passed,
+  and what was won in the window. Give these as facts from the sources, never
+  as a forecast;
 - the top three suggested actions, in the dashboard's order (work the score out
   from `references/actions.md`), each with its deal and the reason;
 - sources not connected or not readable, in one line.
@@ -156,6 +196,18 @@ Then reply in chat with a short brief, no more than about eight lines:
 For a narrow question ("what's happening with Acme?", "who haven't I replied
 to?"), answer in chat from the same rules without the full dashboard, unless
 the user asks for it.
+
+## What the dashboard shows
+
+So you can describe it and answer questions about it: five summary figures
+(open deals, open value stated in the sources, value with a buyer-stated close
+within 30 days, value won in the window, suggested actions); the ranked
+suggested actions; then four tabs. **Pipeline** is the board by stage, each
+card showing amount, days in stage, last activity, stalled and close-date
+flags, risks, next step and the deal's top action. **Deal list** is the same
+open deals as a table that sorts on any column and filters by text.
+**Accounts** sorts and filters the same way, and an account opens to its
+people, commitments and deals. **Closed** lists won and lost deals.
 
 ## Corrections
 
