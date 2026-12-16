@@ -24,11 +24,12 @@ both is counted once.
 
 ## Commands
 
-- `/pipeline [window]`: the full dashboard (suggested actions in priority order, pipeline board, accounts, closed)
+- `/pipeline [window]`: the full dashboard (summary figures, suggested actions in priority order, pipeline board, sortable deal list, accounts with their people, closed deals)
 - `/account <company or domain>`: one account in depth
 - `/deal <company or deal>`: one opportunity, with the evidence for each field
 - `/contact <name or email>`: one person and their role in your deals
 - `/followups [window]`: who is waiting on you and which deals went quiet
+- `/prep <company, person or meeting>`: a one-page brief before a customer meeting
 
 Plain questions work too: "what's going on with Northwind?", "which deals are stalling?"
 
@@ -46,7 +47,7 @@ Plain questions work too: "what's going on with Northwind?", "which deals are st
 - [Terms of Service](TERMS.md)
 - [Support](SUPPORT.md)
 
-## Version 0.2 limits
+## Version 0.3 limits
 
 Sellers only (no manager view). Fixed six-stage pipeline. No billing, revenue
 or company enrichment yet. Contract status comes from DocuSign and Ironclad
@@ -58,7 +59,7 @@ sees depends on what that search returns for the signed-in seller.
 ```
 .claude-plugin/plugin.json      manifest
 PRIVACY.md, TERMS.md, SUPPORT.md  the pages the store listing links to
-commands/                       the five slash commands
+commands/                       the six slash commands
 skills/composite-pipeline/
   SKILL.md                      the method: rules, read order, assembly, output
   references/sources.md         allowed read tools, and what each missing source costs

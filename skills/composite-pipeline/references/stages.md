@@ -62,9 +62,17 @@ A date the buyer stated ("we need this live by March", "aiming to sign before
 quarter end") or the DocuSign completion date or Ironclad signed date for won deals. Otherwise leave it
 off.
 
+Use the buyer's most recent statement. When that date has passed and the deal
+is still open, keep the date as stated: do not move it forward or drop it. The
+dashboard shows it as passed, which tells the seller to ask the buyer for a
+new date. Turn a loose statement into the last day of the period it names
+("by March" is March 31, "before quarter end" is the last day of the buyer's
+quarter if stated, otherwise the calendar quarter) and mark it medium
+confidence.
+
 ## Next step
 
-The next scheduled meeting with the account; otherwise the most recent open
+The next scheduled meeting with the account that has not been cancelled; otherwise the most recent open
 Fellow action item or email commitment in either direction ("I'll send the SOW
 Friday") with no later message fulfilling it.
 
