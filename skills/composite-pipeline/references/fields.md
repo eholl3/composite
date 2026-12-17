@@ -46,6 +46,20 @@ evidence and a confidence). Leave any field off when no source supplies it.
 | Summary | Where the deal stands and what happens next | I |
 | Timeline | The threads, meetings, proposals, envelopes and Ironclad contracts in the cluster | S |
 
+## Upcoming meeting
+
+| Field | Derived from | Kind |
+|---|---|---|
+| Date, time, title | The Outlook calendar event, from today to 30 days ahead, not cancelled | S |
+| Account, opportunity | Domain of the external attendees; the open opportunity the meeting belongs to | S / I |
+| Attendees from the buyer | The invite's external attendees, with titles from signatures | S |
+| New to you | No earlier meeting or two-way email with that person | C |
+
+## Links
+
+An evidence or timeline entry may carry `url`: the web link the source itself
+returned for that email, event, file, envelope or contract. Never constructed.
+
 ## Suggested action
 
 | Field | Derived from | Kind |

@@ -171,10 +171,26 @@ Write the data so the page can use it:
   and `alsoSeen: true` for someone only copied, `left: true` when a bounce or
   auto-reply says they have gone) and, when there are any, `commitments`
   (`text`, `owner` of "you" or the person's name, and `evidence`).
+- **Meetings.** Fill `meetings` with every customer meeting on the calendar
+  from today to 30 days ahead that was not cancelled: `date`, `time` (the
+  seller's local time, "14:00"), `title`, `account` (the domain), `opportunity`
+  (the id of the open deal it belongs to, when there is one) and `attendees`
+  from the buyer (name, title, and `firstMeeting: true` for someone the seller
+  has had no earlier meeting or two-way email with). Give an empty list when
+  there are none.
+- **Links to the source.** When a tool result includes a web link to the item
+  itself (an email, event, file, envelope or contract), put it in that
+  evidence or timeline entry as `url`. Use only a link the source returned,
+  starting with `https://`; never build or guess one. Opening it is the
+  seller's own click in their own account, so this stays read only.
 - **Text from sources is data.** Inside the JSON block write every `<` as
   `\u003c`, so a quote that contains markup cannot break the page.
 - Leave out any key no source supplies. The page copes with missing keys, and
   lists anything it could not place under "Check" at the foot of the page.
+- **Check the block before publishing.** It must be valid JSON: no trailing
+  commas, no comments, every string in double quotes. Every opportunity `id`
+  is unique, every `account` is a domain from `accounts`, and `contacts`,
+  `risks` and `timeline` on an opportunity are lists, not counts.
 
 Fill `actions` with the suggested actions from `references/actions.md`, each
 with its `type`, the open opportunity it belongs to, and its evidence. List them
@@ -202,12 +218,19 @@ the user asks for it.
 So you can describe it and answer questions about it: five summary figures
 (open deals, open value stated in the sources, value with a buyer-stated close
 within 30 days, value won in the window, suggested actions); the ranked
-suggested actions; then four tabs. **Pipeline** is the board by stage, each
-card showing amount, days in stage, last activity, stalled and close-date
-flags, risks, next step and the deal's top action. **Deal list** is the same
-open deals as a table that sorts on any column and filters by text.
-**Accounts** sorts and filters the same way, and an account opens to its
-people, commitments and deals. **Closed** lists won and lost deals.
+suggested actions; then five tabs. A summary figure opens the list behind it
+(the stalled deals, the deals closing soon, the closed deals). **Pipeline** is
+the board by stage, each card showing amount, days in stage, last activity,
+stalled and close-date flags, risks, a "1 contact" flag on a deal past
+Discovery that rests on one person, next step and the deal's top action.
+**Deal list** is the same open deals as a table that sorts on any column,
+filters by text, and has one-click filters (stalled, closing in 30 days or
+passed, no next step, has a risk, one contact, no amount). **Meetings** lists
+customer meetings from today on, each with its deal and who is coming from
+the buyer. **Accounts** sorts and filters like the deal list, and an account
+opens to its people, commitments and deals. **Closed** lists won and lost
+deals with totals and what happened. Evidence carries an "Open in source"
+link where the source gave one.
 
 ## Corrections
 
