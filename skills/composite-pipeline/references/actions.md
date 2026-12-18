@@ -25,12 +25,20 @@ closed deal.
 | `risk` | A risk on the deal (competitor named, budget or timing objection, new decision maker, champion silent) has no later message from the seller addressing it | The risk's quote | 30 |
 | `buyer_silent` | The deal is stalled because the seller's last message has had no reply for 7+ days | The seller's unanswered message | 25 |
 | `no_next_step` | No future meeting with the account and no open commitment in either direction | The last activity | 20 |
+| `single_contact` | The deal is at Evaluation or later and only one person at the account has exchanged email or met with the seller about it | The latest item with that person | 18 |
 | `missing_decision_maker` | The deal is at Proposal or Negotiation and no contact has the decision maker role | The proposal or contract item | 15 |
 | `meeting_prep` | A meeting with the account is in the next 3 days | The calendar event | 10 |
 
 A contract seen in both DocuSign and Ironclad gives one action, not two.
 `buyer_silent` and `no_next_step` do not both fire for one deal: use
 `buyer_silent` when the seller is the one waiting for a reply.
+`single_contact` and `missing_decision_maker` do not both fire for one deal
+either: with one contact who is not the decision maker, use `single_contact`
+and word the action as asking that person who else decides.
+
+A deal that rests on one person stops when that person goes quiet, changes
+jobs or loses the internal argument, which is why `single_contact` exists.
+People only copied on mail ("also seen") do not count as a second contact.
 
 The points reflect how directly the action removes what is holding the deal up.
 A buyer waiting on the seller is the top item because the deal cannot move

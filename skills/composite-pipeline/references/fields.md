@@ -18,6 +18,7 @@ evidence and a confidence). Leave any field off when no source supplies it.
 | Open opportunities | Count and total of known amounts | I |
 | Summary | Two or three sentences on where things stand, from the last 30 days | I |
 | Open commitments | Fellow action items and unfulfilled email promises either way | I |
+| Renewal date | The term end stated in a signed contract or by the customer (`stages.md`) | I |
 
 ## Contact
 
@@ -39,12 +40,27 @@ evidence and a confidence). Leave any field off when no source supplies it.
 | Account, contacts involved | Domain of external participants; their roles | S / I |
 | Stage | `stages.md` | I |
 | Amount | `stages.md` | I |
+| Amount basis | What the price covers, as the source framed it (per year, 3-year total, one-off) | S |
 | Buyer-stated close | Buyer-stated date, or DocuSign completion or Ironclad signed date. Kept as stated when it has passed | I |
 | Next step | Next meeting, or open commitment | I |
 | Last activity, days in stage, stalled | Dates of the evidence | C |
 | Risks | Objections, competitors, budget or timing concerns | I |
 | Summary | Where the deal stands and what happens next | I |
 | Timeline | The threads, meetings, proposals, envelopes and Ironclad contracts in the cluster | S |
+
+## Upcoming meeting
+
+| Field | Derived from | Kind |
+|---|---|---|
+| Date, time, title | The Outlook calendar event, from today to 30 days ahead, not cancelled | S |
+| Account, opportunity | Domain of the external attendees; the open opportunity the meeting belongs to | S / I |
+| Attendees from the buyer | The invite's external attendees, with titles from signatures | S |
+| New to you | No earlier meeting or two-way email with that person | C |
+
+## Links
+
+An evidence or timeline entry may carry `url`: the web link the source itself
+returned for that email, event, file, envelope or contract. Never constructed.
 
 ## Suggested action
 
