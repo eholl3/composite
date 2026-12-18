@@ -56,6 +56,20 @@ Use the first of these that exists, and cite it:
 Show a range when only a range was discussed. If none exists, leave the amount
 off; never estimate. State currency as written.
 
+Record what the price covers when the source says so ("per year", "year 1",
+"3-year total", "one-off") as the amount's basis, quoted from the same item.
+Do not turn a multi-year total into a yearly figure or the reverse.
+
+## Renewal date (accounts that are customers)
+
+Give an account a renewal date only when a source states when the current
+term ends: the term clause or end date of a completed DocuSign envelope or a
+signed Ironclad contract, the term in a signed order form or SOW, or the
+customer's own statement in email. A start date plus a stated term length
+("12 months from January 15") may be worked out, at medium confidence. With
+no stated term, leave it off; never assume a one-year term. A renewal inside
+120 days with no open opportunity is worth a line in the chat brief.
+
 ## Expected close date
 
 A date the buyer stated ("we need this live by March", "aiming to sign before

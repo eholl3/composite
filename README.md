@@ -24,7 +24,7 @@ both is counted once.
 
 ## Commands
 
-- `/pipeline [window]`: the full dashboard (summary figures, suggested actions in priority order, pipeline board, sortable deal list with one-click filters, upcoming customer meetings, accounts with their people, closed deals)
+- `/pipeline [window]`: the full dashboard (summary figures, suggested actions in priority order, pipeline board, sortable deal list with one-click filters, upcoming customer meetings, accounts with their people and stated renewal dates, closed deals, and a plain-text pipeline update to copy)
 - `/account <company or domain>`: one account in depth
 - `/deal <company or deal>`: one opportunity, with the evidence for each field
 - `/contact <name or email>`: one person and their role in your deals
@@ -47,10 +47,11 @@ Plain questions work too: "what's going on with Northwind?", "which deals are st
 - [Terms of Service](TERMS.md)
 - [Support](SUPPORT.md)
 
-## Version 0.4 limits
+## Version 0.5 limits
 
 Sellers only (no manager view). Fixed six-stage pipeline. No billing, revenue
-or company enrichment yet. Contract status comes from DocuSign and Ironclad
+or company enrichment yet. Renewal dates appear only where a contract or the
+customer states the term end. Contract status comes from DocuSign and Ironclad
 only. Ironclad is read through its plain-language search, so what Composite
 sees depends on what that search returns for the signed-in seller.
 

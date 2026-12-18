@@ -123,6 +123,10 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
 .fchip{font:inherit;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;white-space:nowrap}
 .fchip[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);font-weight:600}
 .badge.thin{background:var(--surface-2);color:var(--muted);border:1px solid var(--line)}
+.copybox{width:100%;min-height:300px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--text);resize:vertical}
+.btn{font:inherit;font-size:12px;padding:5px 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.basis{color:var(--muted);font-size:11px;white-space:nowrap}
 .fail{background:var(--bad-soft);color:var(--bad);border-radius:var(--radius);padding:12px 14px;margin:0 0 14px}
 @media (max-width:600px){.fields{grid-template-columns:1fr}.tl li{grid-template-columns:1fr}.act li{grid-template-columns:22px 1fr}.act .p{grid-column:2}
   .kpis{grid-template-columns:1fr 1fr;gap:8px}.kpi{padding:10px}.kpi .v{font-size:19px}}
@@ -152,7 +156,7 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
   "opportunities": [
     {
       "id": "o1", "name": "Northwind: Analytics pilot", "account": "northwind.example",
-      "stage": "Proposal", "amount": 48000, "amountText": null,
+      "stage": "Proposal", "amount": 48000, "amountText": null, "amountBasis": "per year",
       "amountEvidence": {"source": "SharePoint", "item": "Northwind_Proposal_v3.docx", "date": "2026-11-18", "quote": "Annual subscription: $48,000", "confidence": "medium"},
       "stageEvidence": {"source": "Outlook email", "item": "RE: Proposal for pilot", "date": "2026-11-18", "quote": "Attached is the updated proposal we discussed.", "confidence": "high", "url": "https://outlook.office.com/mail/id/EXAMPLE"},
       "closeDate": "2027-01-31", "closeEvidence": {"source": "Outlook email", "item": "RE: Timeline", "date": "2026-11-10", "quote": "we'd like to be live by end of January", "confidence": "medium"},
@@ -197,7 +201,7 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
        {"name": "Sam Ito", "email": "sam@northwind.example", "title": "CFO", "lastContact": "2026-11-18"},
        {"name": "Kim Osei", "email": "kim@northwind.example", "lastContact": "2026-10-29", "alsoSeen": true}
      ]},
-    {"domain": "contoso.example", "name": "Contoso", "status": "customer", "relationship": "cooling", "lastActivity": "2026-11-12", "nextMeeting": null, "contacts": 3, "openDeals": 1, "openAmount": null, "summary": "Expansion stuck on redlines."},
+    {"domain": "contoso.example", "name": "Contoso", "status": "customer", "relationship": "cooling", "lastActivity": "2026-11-12", "nextMeeting": null, "renewalDate": "2027-02-28", "renewalEvidence": {"source": "Ironclad", "item": "Contoso MSA 2025", "date": "2025-03-01", "quote": "Initial term ends February 28, 2027.", "confidence": "high"}, "contacts": 3, "openDeals": 1, "openAmount": null, "summary": "Expansion stuck on redlines."},
     {"domain": "fabrikam.example", "name": "Fabrikam", "status": "prospect", "relationship": "steady", "lastActivity": "2026-11-21", "nextMeeting": null, "contacts": 1, "openDeals": 1, "openAmount": null, "summary": "New conversation after an intro call."}
   ],
   "meetings": [
@@ -224,6 +228,7 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
     <div>
       <h1>Pipeline</h1>
       <div class="muted small" id="meta"></div>
+      <div style="margin-top:6px"><button type="button" class="btn" id="update-btn" title="A plain-text summary you can paste into an email or chat yourself">Pipeline update as text</button></div>
     </div>
     <div class="chips" id="sources" aria-label="Sources"></div>
   </header>
@@ -322,6 +327,9 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function money(n){ if(n==null) return ''; try{ return new Intl.NumberFormat(undefined,{style:'currency',currency:D.currency||'USD',maximumFractionDigits:0}).format(n);}catch(e){ return String(n);} }
   function amt(o){ return o.amount!=null ? money(o.amount) : (o.amountText || ''); }
+  // How the source framed the price ("per year", "3-year total"). Shown beside the amount, never used to convert it.
+  function basis(o){ return amt(o) && o.amountBasis ? String(o.amountBasis) : ''; }
+  function amtB(o){ return esc(amt(o))+(basis(o)?' <span class="basis">'+esc(basis(o))+'</span>':''); }
   function date(d){ if(!d) return ''; var x=pd(d); return x ? x.toLocaleDateString(undefined, x.getFullYear()===today.getFullYear() ? {month:'short',day:'numeric'} : {month:'short',day:'numeric',year:'numeric'}) : esc(d); }
   function acctName(dom){ return (acctBy[dom]&&acctBy[dom].name) || dom || ''; }
   function conf(c){ return c ? '<span class="badge '+esc(c)+'">'+esc(c)+'</span>' : ''; }
@@ -416,9 +424,12 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
   var stalledN = open.filter(function(o){ return o.stalled; }).length;
   function plural(n,w){ return n+' '+w+(n===1?'':'s'); }
   function gaps(k,r,n){ var b=[]; if(r) b.push(r+' more as a range'); if(n) b.push(n+' with no amount'); return b.length ? ' · '+b.join(', ') : ''; }
+  var bases = {}; known.forEach(function(o){ bases[String(o.amountBasis||'').toLowerCase().trim()] = 1; });
+  var mixed = Object.keys(bases).length>1 && Object.keys(bases).some(Boolean);
+  var mixedTxt = mixed ? ' · Not all on the same basis; see each deal' : '';
   var kp = [
     [open.length, 'Open deals', stalledN ? stalledN+' stalled' : 'None stalled'],
-    [money(total), 'Open value stated in your sources', 'From '+known.length+' of '+plural(open.length,'deal')+gaps(known.length, ranged.length, noAmt)],
+    [money(total), 'Open value stated in your sources', 'From '+known.length+' of '+plural(open.length,'deal')+gaps(known.length, ranged.length, noAmt)+mixedTxt],
     [closing.length ? (closingKnown.length ? money(closingTotal) : plural(closing.length,'deal')) : 'None', 'Buyer-stated close within 30 days', closing.length ? plural(closing.length,'deal')+(closing.length-closingKnown.length ? ', '+(closing.length-closingKnown.length)+' without a single amount' : '')+(passed ? ' · '+passed+' past the date' : '') : 'No open deal has a close date this near'],
     [won.length ? money(wonTotal) : 'None', 'Won in this window', won.length ? plural(won.length,'deal')+(won.length-wonKnown.length ? ', '+(won.length-wonKnown.length)+' with no amount' : '') : 'No signed contract or order in the window'],
     [ranked.length, 'Suggested actions', ranked.length ? ranked.filter(function(r){ return r.label==='High'; }).length+' high priority' : 'Nothing is waiting on you']
@@ -442,7 +453,7 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
           (thin(o)?'<span class="badge thin" title="Only one person at the buyer is on this deal. If they go quiet or leave, the deal stops.">1 contact</span>':'')+
           (sc==='low'?'<span class="badge low" title="The stage rests on weak evidence. Open the deal to see it.">Stage unsure</span>':'');
         return '<div class="card" tabindex="0" data-opp="'+esc(o.id)+'"><div class="t">'+esc(o.name)+'</div>'+
-        '<div class="row small"><span class="muted">'+esc(acctName(o.account))+'</span><span class="a">'+esc(amt(o))+'</span></div>'+
+        '<div class="row small"><span class="muted">'+esc(acctName(o.account))+'</span><span class="a">'+amtB(o)+'</span></div>'+
         '<div class="small muted line">'+[o.daysInStage!=null?o.daysInStage+'d in stage':'', ago(o.lastActivity)?'last activity '+ago(o.lastActivity):''].filter(Boolean).join(' · ')+'</div>'+
         (badges?'<div class="badges">'+badges+'</div>':'')+
         (o.nextStep?'<div class="small line">Next: '+esc(o.nextStep)+'</div>':'<div class="small line muted">No next step booked</div>')+
@@ -475,6 +486,7 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
     ['all', 'All', function(){ return true; }],
     ['stalled', 'Stalled', function(o){ return o.stalled; }],
     ['closing', 'Closing in 30 days or passed', function(o){ var d=daysTo(o.closeDate); return d!=null && d<=30; }],
+    ['moved', 'New stage in 7 days', function(o){ return o.daysInStage!=null && o.daysInStage<=7 && !o.badStage; }],
     ['nonext', 'No next step', function(o){ return !o.nextStep; }],
     ['risk', 'Has a risk', function(o){ return o.risks.length>0; }],
     ['thin', 'One contact', thin],
@@ -488,7 +500,7 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
   var drawDeals = table('deals', listed, [
     ['Deal', function(o){ return o.name; }, function(o){ return '<strong>'+esc(o.name)+'</strong><div class="muted small">'+esc(acctName(o.account))+'</div>'; }],
     ['Stage', stageIdx, function(o){ return esc(o.stage)+(o.stalled?' <span class="badge stalled">Stalled</span>':''); }],
-    ['Amount', rankAmt, function(o){ return esc(amt(o)); }, true],
+    ['Amount', rankAmt, function(o){ return amtB(o).replace(' <span class="basis">','<br><span class="basis">'); }, true],
     ['Buyer-stated close', function(o){ return daysTo(o.closeDate); }, function(o){ return date(o.closeDate)+(closeBadge(o)?' '+closeBadge(o):''); }],
     ['Last activity', function(o){ var d=daysTo(o.lastActivity); return d==null?null:-d; }, function(o){ return o.lastActivity?date(o.lastActivity)+' <span class="muted small nw">'+ago(o.lastActivity)+'</span>':''; }],
     ['People', function(o){ return o.contacts.length; }, function(o){ return o.contacts.length+(thin(o)?' <span class="badge thin">1 contact</span>':''); }, true],
@@ -514,6 +526,8 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
     });
     return out;
   }
+  // A renewal date is only ever one a signed contract or the customer stated.
+  function renewBadge(a){ var d=daysTo(a.renewalDate); if(d==null) return ''; return d<0 ? '<span class="badge overdue">Renewal date passed '+(-d)+'d ago</span>' : (d<=120 ? '<span class="badge soon">Renews in '+d+'d</span>' : ''); }
   function openAt(a){ return open.filter(function(o){ return o.account===a.domain; }); }
   table('acct', accts, [
     ['Account', function(a){ return a.name||a.domain; }, function(a){ return '<strong>'+esc(a.name||a.domain)+'</strong><div class="muted small">'+esc(a.domain)+'</div>'; }],
@@ -525,7 +539,8 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
     ['Open deals', function(a){ return openAt(a).length; }, function(a){ return openAt(a).length; }, true],
     ['Open value', function(a){ var v=openAt(a).filter(function(o){ return o.amount!=null; }); return v.length?v.reduce(function(s,o){ return s+o.amount; },0):null; },
       function(a){ var os=openAt(a), v=os.filter(function(o){ return o.amount!=null; }); return (v.length?money(v.reduce(function(s,o){ return s+o.amount; },0)):'')+(os.length>v.length&&v.length?' <span class="muted small" title="'+(os.length-v.length)+' more without a single amount">+'+(os.length-v.length)+'</span>':''); }, true]
-  ], 'data-acct', function(a){ return a.domain; },
+  ].concat(accts.some(function(a){ return a.renewalDate; }) ? [['Renewal', function(a){ return daysTo(a.renewalDate); }, function(a){ return date(a.renewalDate)+(renewBadge(a)?' '+renewBadge(a):''); }]] : []),
+  'data-acct', function(a){ return a.domain; },
   function(a){ return [a.name, a.domain, a.status, a.relationship, a.summary].concat(peopleOf(a).map(function(p){ return p.name+' '+p.email; })).join(' '); },
   'acct-filter', [3,1]);
 
@@ -561,7 +576,7 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
     var h = (o.summary?'<p>'+esc(o.summary)+'</p>':'')+'<dl class="fields">'+
       field('Stage', esc(o.stage)+(o.stalled?' <span class="badge stalled">Stalled</span>':''), o.stageEvidence)+
       (o.stalledReason?field('Why stalled', esc(o.stalledReason)):'')+
-      field('Amount', esc(amt(o)), o.amountEvidence)+
+      field('Amount', amtB(o), o.amountEvidence)+
       field('Buyer-stated close', o.closeDate?date(o.closeDate)+(closeBadge(o)?' '+closeBadge(o):''):'', o.closeEvidence)+
       field('Next step', esc(o.nextStep||''))+
       field('Last activity', o.lastActivity?date(o.lastActivity)+' <span class="muted small nw">'+ago(o.lastActivity)+'</span>':'')+
@@ -569,10 +584,51 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
     if((byOpp[o.id]||[]).length) h += '<h2>Suggested actions</h2><ul>'+byOpp[o.id].map(function(r){ return '<li>'+esc(r.a.action)+' <span class="badge p-'+r.label.toLowerCase()+'">#'+r.rank+' · '+r.label+'</span>'+(r.a.reason?'<div class="muted small">'+esc(r.a.reason)+'</div>':'')+ev(r.a.evidence)+'</li>'; }).join('')+'</ul>';
     if(o.contacts.length) h += '<h2>People</h2><ul>'+o.contacts.map(function(c){ return '<li>'+esc(c.name||c.email)+(c.title?', '+esc(c.title):'')+' <span class="muted small">'+esc(c.name?c.email:'')+'</span>'+(c.role?' · '+esc(c.role):'')+'</li>'; }).join('')+'</ul>'+(thin(o)?'<p class="muted small">Only one person at the buyer is on this deal.</p>':'');
     else if(OPEN.indexOf(o.stage)>=0) h += '<h2>People</h2><p class="muted">No contact is tied to this deal yet.</p>';
+    var om = meets.filter(function(x){ return x.o===o; });
+    if(om.length) h += '<h2>Meetings coming up</h2><ul>'+om.map(function(x){ return '<li>'+(x.d===0?'Today':(x.d===1?'Tomorrow':date(x.m.date)))+(x.m.time?' '+esc(x.m.time):'')+(x.m.title?' · '+esc(x.m.title):'')+'</li>'; }).join('')+'</ul>';
+    var oc = (acctBy[o.account] && OPEN.indexOf(o.stage)>=0) ? acctBy[o.account].commitments : [];
+    if(oc.length) h += '<h2>Open commitments with '+esc(acctName(o.account))+'</h2><ul>'+oc.map(function(c){ return '<li>'+esc(c.text)+(c.owner?' <span class="muted small">('+esc(c.owner)+')</span>':'')+ev(c.evidence)+'</li>'; }).join('')+'</ul>';
     if(o.risks.length) h += '<h2>Risks</h2><ul>'+o.risks.map(function(r){ return '<li>'+esc(r.text||r.quote)+(r.source||r.quote?ev(r):'')+'</li>'; }).join('')+'</ul>';
     if(o.timeline.length) h += '<h2>Timeline</h2><ul class="tl">'+o.timeline.map(function(t){ return '<li><span>'+date(t.date)+'</span><span class="muted">'+esc(t.source)+'</span><span>'+esc(t.text)+link(t.url).replace(' · ',' ')+'</span></li>'; }).join('')+'</ul>';
+    h += '<p><button type="button" class="btn" data-text-opp="'+esc(o.id)+'">This deal as text</button></p>';
     document.getElementById('dlg-body').innerHTML = h; dlg.showModal();
   }
+  // Plain-text updates. Composite sends nothing: the seller copies the text and pastes it where they want.
+  function plainDate(d){ var x=pd(d); return x ? x.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}) : String(d||''); }
+  function dealText(o, full){
+    var d = daysTo(o.closeDate), bits = [amt(o) ? amt(o)+(basis(o)?' '+basis(o):'') : 'no amount stated'];
+    if(o.closeDate) bits.push('buyer-stated close '+plainDate(o.closeDate)+(d!=null&&d<0&&OPEN.indexOf(o.stage)>=0?' (passed)':''));
+    if(o.stalled) bits.push('stalled'+(o.stalledReason?': '+o.stalledReason:''));
+    var L = ['- '+o.name+(full?' ('+o.stage+')':'')+': '+bits.join('; ')];
+    if(full && o.summary) L.push('  '+o.summary);
+    if(OPEN.indexOf(o.stage)>=0) L.push('  Next: '+(o.nextStep||'none booked'));
+    o.risks.forEach(function(r){ L.push('  Risk: '+(r.text||r.quote)); });
+    var t = (byOpp[o.id]||[])[0]; if(t) L.push('  To do: '+t.a.action);
+    if(full && o.contacts.length) L.push('  People: '+o.contacts.map(function(c){ return (c.name||c.email)+(c.role?' ('+c.role+')':''); }).join(', '));
+    return L.join('\n');
+  }
+  function pipelineText(){
+    var L = ['Pipeline update'+(D.seller&&D.seller.name?' from '+D.seller.name:'')+', '+plainDate(today.getFullYear()+'-'+('0'+(today.getMonth()+1)).slice(-2)+'-'+('0'+today.getDate()).slice(-2)), ''];
+    L.push('Open: '+plural(open.length,'deal')+', '+money(total)+' stated in '+known.length+' of them'+(ranged.length?', '+ranged.length+' more as a range':'')+(noAmt?', '+noAmt+' with no amount':'')+(mixed?' (amounts are not all on the same basis)':'')+'.');
+    if(closing.length) L.push('Buyer-stated close within 30 days: '+plural(closing.length,'deal')+(closingKnown.length?', '+money(closingTotal):'')+(passed?', '+passed+' past the date':'')+'.');
+    if(won.length) L.push('Won in the window: '+plural(won.length,'deal')+(wonKnown.length?', '+money(wonTotal):'')+'.');
+    OPEN.slice().reverse().forEach(function(st){ var cs=open.filter(function(o){ return o.stage===st; }).sort(bySize); if(!cs.length) return; L.push('', st.toUpperCase()); cs.forEach(function(o){ L.push(dealText(o)); }); });
+    L.push('', 'Amounts and close dates are the ones stated in email, proposals and contracts. Nothing here is a forecast.');
+    return L.join('\n');
+  }
+  function showText(title, text){
+    document.getElementById('dlg-title').textContent = title;
+    document.getElementById('dlg-sub').textContent = 'Copy this and paste it where you need it. Composite does not send anything.';
+    document.getElementById('dlg-body').innerHTML = '<textarea class="copybox" id="copybox" readonly></textarea><p><button type="button" class="btn" id="copy-btn">Copy</button> <span class="muted small" id="copy-msg"></span></p>';
+    var box = document.getElementById('copybox'); box.value = text;
+    document.getElementById('copy-btn').onclick = function(){
+      var msg = document.getElementById('copy-msg'); box.focus(); box.select();
+      function done(okay){ msg.textContent = okay ? 'Copied.' : 'The text is selected. Press Ctrl+C or Cmd+C to copy it.'; }
+      try{ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); }); else done(document.execCommand && document.execCommand('copy')); }catch(e){ done(false); }
+    };
+    if(!dlg.open) dlg.showModal();
+  }
+  document.getElementById('update-btn').onclick = function(){ showText('Pipeline update', pipelineText()); };
   function showAcct(a){
     document.getElementById('dlg-title').textContent = a.name||a.domain;
     document.getElementById('dlg-sub').textContent = a.domain;
@@ -580,7 +636,8 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
     var h = (a.summary?'<p>'+esc(a.summary)+'</p>':'')+'<dl class="fields">'+
       field('Status', esc(a.status||''))+field('Relationship', esc(a.relationship||''))+
       field('Last activity', date(a.lastActivity))+field('Next meeting', date(a.nextMeeting))+
-      field('First contact', date(a.firstContact))+'</dl>';
+      field('First contact', date(a.firstContact))+
+      field('Renewal', a.renewalDate?date(a.renewalDate)+(renewBadge(a)?' '+renewBadge(a):''):'', a.renewalEvidence)+'</dl>';
     var ppl = peopleOf(a);
     if(ppl.length) h += '<h2>People</h2><ul class="people">'+ppl.map(function(p){
       return '<li><strong>'+esc(p.name||p.email)+'</strong>'+(p.title?', '+esc(p.title):'')+(p.role?' <span class="badge p-medium">'+esc(p.role)+'</span>':'')+(p.alsoSeen?' <span class="badge p-low" title="Copied on mail or invites, no two-way contact yet">also seen</span>':'')+(p.left?' <span class="badge overdue">may have left</span>':'')+
@@ -593,6 +650,7 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
   document.addEventListener('click', function(e){
     if(e.target.closest('a.src')) return;
     var g = e.target.closest('[data-go]'); if(g){ go(g.dataset.go); return; }
+    var tx = e.target.closest('[data-text-opp]'); if(tx && byId[tx.dataset.textOpp]){ showText(byId[tx.dataset.textOpp].name, dealText(byId[tx.dataset.textOpp], true)); return; }
     var t = e.target.closest('[data-opp],[data-acct]'); if(!t) return;
     e.preventDefault();
     if(t.dataset.opp && byId[t.dataset.opp]){ if(dlg.open) dlg.close(); showOpp(byId[t.dataset.opp]); }
