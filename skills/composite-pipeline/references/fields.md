@@ -17,7 +17,7 @@ evidence and a confidence). Leave any field off when no source supplies it.
 | Status | prospect, customer, former, partner or vendor, from thread language, completed DocuSign envelopes and signed Ironclad contracts | I |
 | Open opportunities | Count and total of known amounts | I |
 | Summary | Two or three sentences on where things stand, from the last 30 days | I |
-| Open commitments | Fellow action items and unfulfilled email promises either way | I |
+| Open commitments | Fellow action items and unfulfilled email promises either way, each with who owes it, a due date only when one was said, and the deal it belongs to | I |
 | Renewal date | The term end stated in a signed contract or by the customer (`stages.md`) | I |
 
 ## Contact
@@ -26,7 +26,7 @@ evidence and a confidence). Leave any field off when no source supplies it.
 |---|---|---|
 | Name, email, account | Display name or signature; address; domain | S |
 | Title, phone | Most recent signature block that has one | S |
-| Last contact, next meeting | Email and calendar | S |
+| Last contact, next meeting | Email and calendar. Last contact is the last time the person wrote or attended a meeting, not the seller's last message to them | S |
 | Relationship | How often and how recently you exchanged email and met | C |
 | Responsiveness | Median reply time, and share of your emails answered | C |
 | Role in deals | decision maker, champion, evaluator, procurement, legal; from title, who is copied on pricing and contract threads, and how they are described | I |
@@ -45,6 +45,8 @@ evidence and a confidence). Leave any field off when no source supplies it.
 | Next step | Next meeting, or open commitment | I |
 | Last activity, days in stage, stalled | Dates of the evidence | C |
 | Risks | Objections, competitors, budget or timing concerns | I |
+| Key person quiet | A decision maker or champion on an open deal not heard from for 21 days or more (`stages.md`) | C |
+| Reason lost | Why the buyer said no, in their words, on a Closed lost deal. Left off when they gave none | I |
 | Summary | Where the deal stands and what happens next | I |
 | Timeline | The threads, meetings, proposals, envelopes and Ironclad contracts in the cluster | S |
 
