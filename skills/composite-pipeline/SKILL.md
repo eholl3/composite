@@ -176,9 +176,21 @@ Write the data so the page can use it:
   Give each account a `people` list (name, email, title, phone, `lastContact`,
   and `alsoSeen: true` for someone only copied, `left: true` when a bounce or
   auto-reply says they have gone) and, when there are any, `commitments`
-  (`text`, `owner` of "you" or the person's name, and `evidence`). For a
+  (`text`, `owner` of "you" or the person's name, `evidence`, `due` as
+  `YYYY-MM-DD` only when a date was said, and `opportunity`, the id of the
+  open deal it belongs to, when the account has more than one).
+  `lastContact` is the last time that person wrote to the seller or attended
+  a meeting, not the last time the seller wrote to them: the page uses it to
+  flag a decision maker or champion who has gone quiet. Mark a deal contact
+  `left: true` as well when a bounce or auto-reply says they have gone. For a
   customer, give `renewalDate` and `renewalEvidence` when a signed contract or
-  the customer states when the current term ends (see `references/stages.md`).
+  the customer states when the current term ends (see `references/stages.md`),
+  and `renewalOpportunity`, the id of the open deal for that renewal, when
+  there is one.
+- **Lost deals.** On a Closed lost deal give `lostReason` in a few words and
+  `lostEvidence` only when the buyer said why ("Chose another provider",
+  "Budget cut", "Project postponed"). A deal closed for 90 days of silence
+  has no reason: leave it off rather than guess.
 - **Meetings.** Fill `meetings` with every customer meeting on the calendar
   from today to 30 days ahead that was not cancelled: `date`, `time` (the
   seller's local time, "14:00"), `title`, `account` (the domain), `opportunity`
@@ -226,29 +238,39 @@ the user asks for it.
 So you can describe it and answer questions about it: five summary figures
 (open deals, open value stated in the sources, value with a buyer-stated close
 within 30 days, value won in the window, suggested actions); the ranked
-suggested actions; then five tabs. A summary figure opens the list behind it
+suggested actions; then six tabs. A summary figure opens the list behind it
 (the stalled deals, the deals closing soon, the closed deals). **Pipeline** is
 the board by stage, each card showing amount, days in stage, last activity,
 stalled and close-date flags, risks, a "1 contact" flag on a deal past
-Discovery that rests on one person, next step and the deal's top action.
+Discovery that rests on one person, a flag when a decision maker or champion
+has not been heard from for 21 days or may have left, next step and the
+deal's top action. Under the board, renewals inside 120 days are listed, each
+marked when no renewal deal is open.
 **Deal list** is the same open deals as a table that sorts on any column,
 filters by text, and has one-click filters (stalled, closing in 30 days or
-passed, no next step, has a risk, one contact, no amount). **Meetings** lists
-customer meetings from today on, each with its deal and who is coming from
-the buyer. **Accounts** sorts and filters like the deal list, and an account
+passed, no next step, has a risk, one contact, key person quiet or gone, no
+amount). **Meetings** lists customer meetings from today on, each with its
+deal and who is coming from the buyer. **Commitments** lists every open
+promise across all accounts, what the seller owes first and then what buyers
+owe the seller, with a due date where one was said and how long each has
+been open. **Accounts** sorts and filters like the deal list, with one-click
+filters (with an open deal, customers, renewal in 120 days, cooling or cold,
+open deal with no meeting booked), and an account
 opens to its people, commitments and deals. **Closed** lists won and lost
-deals with totals and what happened. Evidence carries an "Open in source"
+deals with totals, what happened and the reason a buyer gave for a loss. Evidence carries an "Open in source"
 link where the source gave one. Accounts show a renewal date where a contract
-states one, flagged inside 120 days. A deal opens to its evidence, people,
-risks, upcoming meetings and the open commitments with that account.
+states one, flagged inside 120 days. A deal opens to its evidence, people
+(with when each was last heard from), risks, upcoming meetings and the open
+commitments with that account.
 
 **Pipeline update as text** (a button under the title, and "This deal as
 text" inside a deal) gives a plain-text summary the seller can copy into an
 email or chat to their manager. The seller copies and sends it themselves:
 Composite sends nothing. If the user asks in chat for "an update for my
 manager", write the same thing in chat: totals as stated, deals by stage from
-Negotiation down with amount, buyer-stated close, next step, risks and top
-action, and the line that nothing in it is a forecast.
+Negotiation down with amount, buyer-stated close, next step, risks, key
+people who have gone quiet, what the seller owes and top action, then
+renewals inside 120 days, and the line that nothing in it is a forecast.
 
 ## Corrections
 

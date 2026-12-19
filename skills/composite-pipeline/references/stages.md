@@ -68,7 +68,8 @@ signed Ironclad contract, the term in a signed order form or SOW, or the
 customer's own statement in email. A start date plus a stated term length
 ("12 months from January 15") may be worked out, at medium confidence. With
 no stated term, leave it off; never assume a one-year term. A renewal inside
-120 days with no open opportunity is worth a line in the chat brief.
+120 days with no open opportunity is worth a line in the chat brief, and the
+dashboard lists it under the board as having no renewal deal open.
 
 ## Expected close date
 
@@ -98,6 +99,22 @@ Friday") with no later message fulfilling it.
   Negotiation 10), or the seller's last message has had no reply for 7+ days.
   These thresholds are defaults; mention them if a user asks why a deal is
   flagged.
+
+## Key people gone quiet
+
+The dashboard flags an open deal when a contact whose role is decision maker
+or champion has not written or attended a meeting for 21 days or more, even
+if the deal is otherwise active with other people. It works this out from
+each person's last contact date, so give that date for everyone on a deal. A
+person a bounce or auto-reply says has left is flagged whatever their role.
+The 21 days is a default; mention it if a user asks why a deal is flagged.
+
+## Why a deal was lost
+
+Record a reason only when the buyer gave one, in a few words close to
+theirs, with the message as evidence. Do not infer a reason from a
+competitor being mentioned earlier, and give none for a deal closed after 90
+days of silence.
 
 ## Risks
 
