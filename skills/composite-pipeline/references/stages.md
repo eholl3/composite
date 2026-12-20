@@ -68,7 +68,8 @@ signed Ironclad contract, the term in a signed order form or SOW, or the
 customer's own statement in email. A start date plus a stated term length
 ("12 months from January 15") may be worked out, at medium confidence. With
 no stated term, leave it off; never assume a one-year term. A renewal inside
-120 days with no open opportunity is worth a line in the chat brief, and the
+120 days with no open opportunity is worth a line in the chat brief and gets
+a `renewal_unstarted` suggested action (see `actions.md`), and the
 dashboard lists it under the board as having no renewal deal open.
 
 ## Expected close date

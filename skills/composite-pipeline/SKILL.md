@@ -138,7 +138,8 @@ opportunity detection, stages, amounts and close dates. In short:
   document, merge them as described in `references/matching.md`.
 - **Stage** = the furthest evidence reached, from the fixed six-stage table.
 - **Suggested action** = one thing the seller can do now to move an open
-  opportunity toward a win, found and ranked by `references/actions.md`.
+  opportunity toward a win, or to start a renewal that has no deal yet, found
+  and ranked by `references/actions.md`.
 
 Fields for each record are listed in `references/fields.md`.
 
@@ -213,7 +214,12 @@ Write the data so the page can use it:
   `risks` and `timeline` on an opportunity are lists, not counts.
 
 Fill `actions` with the suggested actions from `references/actions.md`, each
-with its `type`, the open opportunity it belongs to, and its evidence. List them
+with its `type`, the open opportunity it belongs to (or, for a renewal with
+no deal open, the `account`), and its evidence. The page adds an action
+itself for anything it flags that your list leaves out (a late promise, a
+quiet or departed key person, a deal on one contact, a renewal with no deal)
+and marks it "Added by the page"; supply them yourself so they carry a named
+person and evidence. List them
 in any order and do not add a score: the page ranks them itself from the type
 and the deal's stage, amount and close date, so the order is the same every run.
 Where the host supports artifacts, publish it as an artifact; otherwise save the
@@ -238,14 +244,15 @@ the user asks for it.
 So you can describe it and answer questions about it: five summary figures
 (open deals, open value stated in the sources, value with a buyer-stated close
 within 30 days, value won in the window, suggested actions); the ranked
-suggested actions; then six tabs. A summary figure opens the list behind it
+suggested actions, including any the page added from its own flags and
+actions to start a renewal; then six tabs. A summary figure opens the list behind it
 (the stalled deals, the deals closing soon, the closed deals). **Pipeline** is
 the board by stage, each card showing amount, days in stage, last activity,
 stalled and close-date flags, risks, a "1 contact" flag on a deal past
 Discovery that rests on one person, a flag when a decision maker or champion
 has not been heard from for 21 days or may have left, next step and the
 deal's top action. Under the board, renewals inside 120 days are listed, each
-marked when no renewal deal is open.
+marked when no renewal deal is open, with the rank of its suggested action.
 **Deal list** is the same open deals as a table that sorts on any column,
 filters by text, and has one-click filters (stalled, closing in 30 days or
 passed, no next step, has a risk, one contact, key person quiet or gone, no
