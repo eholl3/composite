@@ -220,6 +220,10 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
      "evidence": {"source": "Outlook calendar", "item": "Intro call", "date": "2026-11-21", "quote": "Intro call: Fabrikam x YourCo", "confidence": "medium"}},
     {"opportunity": "o2", "type": "reply_owed", "action": "Reply to Lee Park's MSA redlines", "reason": "Legal returned the MSA on Nov 12 and you have not replied for 18 days", "since": "2026-11-12",
      "evidence": {"source": "Outlook email", "item": "MSA redlines", "date": "2026-11-12", "quote": "Legal has returned the MSA with comments.", "confidence": "high"}},
+    {"opportunity": "o2", "type": "single_contact", "action": "Ask Lee Park who on the business side is sponsoring the expansion", "reason": "Lee is the only person at Contoso in any thread or meeting on this deal", "since": "2026-11-12",
+     "evidence": {"source": "Outlook email", "item": "MSA redlines", "date": "2026-11-12", "quote": "Legal has returned the MSA with comments.", "confidence": "high"}},
+    {"account": "contoso.example", "type": "renewal_unstarted", "action": "Ask Contoso about renewing before the term ends on Feb 28", "reason": "The current term ends in 90 days and no renewal deal is open", "since": "2025-03-01",
+     "evidence": {"source": "Ironclad", "item": "Contoso MSA 2025", "date": "2025-03-01", "quote": "Initial term ends February 28, 2027.", "confidence": "high"}},
     {"opportunity": "o1", "type": "risk", "action": "Ask Dana Ruiz what the other vendor's trial is being judged on", "reason": "A competitor's trial was mentioned on Nov 20", "since": "2026-11-20",
      "evidence": {"source": "Teams", "item": "Northwind deal chat", "date": "2026-11-20", "quote": "We're also looking at another vendor's trial.", "confidence": "low"}},
     {"opportunity": "o1", "type": "meeting_prep", "action": "Prepare for the Dec 3 pricing review with Sam Ito", "reason": "Pricing review with the decision maker is in 3 days", "since": "2026-11-26",
@@ -364,6 +368,8 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
     commitment_due:         [36, 'You promised this and it is still open'],
     signature_pending:      [34, 'Contract is out and not signed'],
     risk:                   [30, 'A risk to the deal needs an answer'],
+    renewal_unstarted:      [30, 'A renewal is coming and no deal is open for it'],
+    key_person_quiet:       [28, 'A key person has gone quiet or left'],
     buyer_silent:           [25, 'Buyer has gone quiet'],
     no_next_step:           [20, 'No next step is booked'],
     single_contact:         [18, 'Only one person at the buyer is involved'],
@@ -371,6 +377,10 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
     meeting_prep:           [10, 'A meeting is coming up']
   };
   var STAGE_PTS = {Negotiation:25, Proposal:20, Evaluation:14, Discovery:8, Conversation:4};
+  // An action on a renewal belongs to an account, not a deal. An existing customer counts like a deal in Evaluation.
+  var CUSTOMER_PTS = 14;
+  function acctKey(v){ return acctBy[v] ? v : (acctByName[String(v||'').toLowerCase()] || v); }
+  function forAcct(a){ return !a.opportunity && a.type==='renewal_unstarted' && acctBy[acctKey(a.account)]; }
   function rankAmt(o){ return o.amount!=null ? o.amount : (o.amountLow!=null ? o.amountLow : null); }
   var maxAmt = open.reduce(function(m,o){ var v=rankAmt(o); return v!=null && v>m ? v : m; },0);
   function daysTo(d){ var x=pd(d); return x ? Math.round((x-today)/864e5) : null; }
@@ -382,7 +392,18 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
     if(d<=30) return '<span class="badge soon">Closes '+(d===0?'today':'in '+d+'d')+'</span>';
     return '';
   }
+  function scoreAcctAction(a){
+    var ac = acctBy[acctKey(a.account)], t = TYPES[a.type];
+    var v = opps.reduce(function(m,o){ return o.account===ac.domain && o.stage==='Closed won' && o.amount!=null && (m==null || o.amount>m) ? o.amount : m; }, null);
+    var valPts = (v!=null && maxAmt>0) ? Math.min(20, Math.max(5, Math.round(20*v/maxAmt))) : 8;
+    var d = daysTo(ac.renewalDate), timePts = d==null ? 0 : (d<=30 ? 15 : (d<=60 ? 10 : (d<=120 ? 5 : 0)));
+    var timeTxt = d==null ? 'no term end stated' : (d<0 ? 'term end passed' : 'term ends in '+plural(d,'day'));
+    var sc = t[0] + CUSTOMER_PTS + valPts + timePts;
+    return {a:a, o:null, acct:ac, score:sc, label: sc>=70?'High':(sc>=45?'Medium':'Low'), v:v, d:d,
+      parts: t[1]+' ('+t[0]+') · Existing customer ('+CUSTOMER_PTS+') · '+(v!=null?'signed for '+money(v):'no signed amount in the window')+' ('+valPts+') · '+timeTxt+' ('+timePts+')'};
+  }
   function scoreAction(a){
+    if(!a.opportunity) return scoreAcctAction(a);
     var o = byId[a.opportunity], t = TYPES[a.type] || [15, 'Other'];
     var v = rankAmt(o), valPts = (v!=null && maxAmt>0) ? Math.max(5, Math.round(20*v/maxAmt)) : 8;
     var d = daysTo(o.closeDate), timePts = d==null ? 0 : (d<=14 ? 15 : (d<=30 ? 10 : (d<=60 ? 5 : 0)));
@@ -391,19 +412,82 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
     return {a:a, o:o, score:s, label: s>=70?'High':(s>=45?'Medium':'Low'), v:v, d:d,
       parts: t[1]+' ('+t[0]+') · '+o.stage+' ('+(STAGE_PTS[o.stage]||0)+') · '+(amt(o)||'no amount')+' ('+valPts+') · '+timeTxt+' ('+timePts+')'};
   }
-  var orphan = D.actions.filter(function(a){ return !byId[a.opportunity]; }).length;
-  if(orphan) problems.push(orphan+' suggested action'+(orphan===1?'':'s')+' pointed at a deal that is not in the data and '+(orphan===1?'is':'are')+' not shown.');
-  var ranked = D.actions.filter(function(a){ var o=byId[a.opportunity]; return o && OPEN.indexOf(o.stage)>=0; }).map(scoreAction);
+  // Worked out before the actions are ranked, because the page adds actions from them.
+  var QUIET = 21;
+  var renewing = accts.filter(renewSoon).sort(function(a,b){ return daysTo(a.renewalDate)-daysTo(b.renewalDate); });
+  var sellerName = String(D.seller&&D.seller.name||'').toLowerCase();
+  var proms = [];
+  accts.forEach(function(a){ a.commitments.forEach(function(c){
+    var own = String(c.owner||'').trim(), mine = /^(you|me|seller|i)$/i.test(own) || (!!sellerName && own.toLowerCase()===sellerName);
+    var o = byId[c.opportunity]; if(o && OPEN.indexOf(o.stage)<0) o = null;
+    if(!o){ var os = openAt(a).sort(bySize); o = os.length===1 ? os[0] : null; }
+    var since = c.since || (c.evidence&&c.evidence.date) || null;
+    proms.push({c:c, a:a, o:o, mine:mine, due:daysTo(c.due), age: daysTo(since)==null ? null : -daysTo(since)});
+  }); });
+  proms.sort(function(x,y){ return (y.mine-x.mine) || ((x.due==null?1e6:x.due)-(y.due==null?1e6:y.due)) || ((y.age||0)-(x.age||0)); });
+  var meets = (D.meetings || accts.filter(function(a){ return a.nextMeeting; }).map(function(a){ return {date:a.nextMeeting, account:a.domain}; }))
+    .map(function(m){ var a=acctBy[m.account] ? m.account : (acctByName[String(m.account||'').toLowerCase()]||m.account); return {m:m, d:daysTo(m.date), account:a, o: byId[m.opportunity] || open.filter(function(o){ return o.account===a; }).sort(bySize)[0] || null}; })
+    .filter(function(x){ return x.d!=null && x.d>=0; })
+    .sort(function(x,y){ return (x.d-y.d) || String(x.m.time||'').localeCompare(String(y.m.time||'')); });
+  // Actions the page adds itself, so the ranked list never misses something the page flags on a card.
+  // Each is worked out from data already shown (a late promise, a quiet or departed key person, a deal on one
+  // contact, no next step, a renewal with no deal), and only when the supplied list has none of that kind for
+  // the deal. The rule is in references/actions.md under "Actions the page adds".
+  function hasAct(o, types){ return D.actions.some(function(a){ return a.opportunity===o.id && types.indexOf(a.type)>=0; }); }
+  function who(c){ return c.name||c.email||'your contact'; }
+  var STOP = /^(the|and|for|with|your|you|our|their|his|her|them|that|this|from|back|send|sent|reply|share|give|get|ask|over|about|what|who|will|has|have|not|new|its)$/;
+  function words(t){ return String(t||'').toLowerCase().split(/[^a-z0-9]+/).filter(function(w){ return w.length>=3 && !STOP.test(w); }); }
+  function covered(o, text){ var w = words(text); return D.actions.some(function(a){ if(a.opportunity!==o.id) return false; var v = words(a.action); return w.some(function(x){ return v.indexOf(x)>=0; }); }); }
+  var added = [];
+  function add(x){ x.auto = true; added.push(x); }
+  open.forEach(function(o){
+    var an = acctName(o.account) || 'the buyer';
+    if(!hasAct(o,['commitment_due'])){
+      var late = proms.filter(function(x){ return x.mine && x.o===o && x.c.text && !covered(o, x.c.text) && (x.due!=null ? x.due<0 : (!x.c.due && x.age!=null && x.age>=3)); })
+        .sort(function(x,y){ return (y.age||0)-(x.age||0); })[0];
+      if(late) add({opportunity:o.id, type:'commitment_due', action:'Deliver what you promised: '+late.c.text,
+        reason: late.due!=null ? 'Due '+plainDate(late.c.due)+' and '+plural(-late.due,'day')+' overdue' : 'Promised '+plural(late.age,'day')+' ago and nothing later fulfils it',
+        since: late.c.since||(late.c.evidence&&late.c.evidence.date)||late.c.due, evidence: late.c.evidence});
+    }
+    var g = goneKey(o)[0];
+    if(!hasAct(o,['key_person_quiet'])){
+      var q = quietKey(o).sort(function(a,b){ return daysTo(personOf(o,a).last)-daysTo(personOf(o,b).last); })[0];
+      if(g) add({opportunity:o.id, type:'key_person_quiet', action:'Find out who has taken over from '+who(g)+' at '+an,
+        reason: who(g)+(g.role?' ('+g.role+')':'')+' may have left: a bounce or auto-reply says so', since:o.lastActivity});
+      else if(q && !hasAct(o,['buyer_silent'])) add({opportunity:o.id, type:'key_person_quiet', action:'Get back in touch with '+who(q),
+        reason: who(q)+' ('+q.role+') was last heard from on '+plainDate(personOf(o,q).last)+', '+plural(-daysTo(personOf(o,q).last),'day')+' ago', since:personOf(o,q).last});
+    }
+    if(thin(o) && !g && !hasAct(o,['single_contact','missing_decision_maker']))
+      add({opportunity:o.id, type:'single_contact', action:'Ask '+who(o.contacts[0])+' who else is involved in the decision',
+        reason: who(o.contacts[0])+' is the only person at '+an+' on this deal', since:o.lastActivity});
+    if(!o.nextStep && !D.actions.some(function(a){ return a.opportunity===o.id; }) && !meets.some(function(x){ return x.account===o.account; }) &&
+       !proms.some(function(x){ return x.a.domain===o.account && (!x.o || x.o===o); }))
+      add({opportunity:o.id, type:'no_next_step', action:'Agree a next step with '+an,
+        reason:'No meeting is booked and nobody has an open commitment', since:o.lastActivity});
+  });
+  renewing.forEach(function(a){
+    if(renewDeal(a) || D.actions.some(function(x){ return forAcct(x) && acctKey(x.account)===a.domain; })) return;
+    var d = daysTo(a.renewalDate);
+    add({account:a.domain, type:'renewal_unstarted', action:'Start the renewal conversation with '+(a.name||a.domain),
+      reason:'The term '+(d<0?'ended '+plainDate(a.renewalDate):'ends '+plainDate(a.renewalDate)+', in '+plural(d,'day')+',')+' and no renewal deal is open',
+      since:(a.renewalEvidence&&a.renewalEvidence.date)||null, evidence:a.renewalEvidence});
+  });
+  D.actions = D.actions.concat(added);
+  var orphan = D.actions.filter(function(a){ return !byId[a.opportunity] && !forAcct(a); }).length;
+  if(orphan) problems.push(orphan+' suggested action'+(orphan===1?'':'s')+' pointed at a deal or account that is not in the data and '+(orphan===1?'is':'are')+' not shown.');
+  var ranked = D.actions.filter(function(a){ var o=byId[a.opportunity]; return (o && OPEN.indexOf(o.stage)>=0) || forAcct(a); }).map(scoreAction);
   ranked.sort(function(x,y){
     return (y.score-x.score) || ((y.v||0)-(x.v||0)) || ((x.d==null?1e9:x.d)-(y.d==null?1e9:y.d)) ||
       String(x.a.since||'9999').localeCompare(String(y.a.since||'9999'));
   });
-  var byOpp = {}; ranked.forEach(function(r,i){ r.rank=i+1; (byOpp[r.a.opportunity]=byOpp[r.a.opportunity]||[]).push(r); });
+  var byOpp = {}, byAcct = {}; ranked.forEach(function(r,i){ r.rank=i+1; if(r.o) (byOpp[r.o.id]=byOpp[r.o.id]||[]).push(r); else (byAcct[r.acct.domain]=byAcct[r.acct.domain]||[]).push(r); });
+  var AUTO_TIP = 'Claude\'s list had no action of this kind here, so the page added it from what it flags: a late promise, a quiet or departed key person, a deal on one contact, no next step, or a renewal with no deal.';
+  function autoNote(r){ return r.a.auto ? ' <span class="badge p-low" title="'+esc(AUTO_TIP)+'">Added by the page</span>' : ''; }
   var TOP = 5, showAll = false;
   function actionLi(r){
     return '<li><span class="n">'+r.rank+'</span><div><div class="do">'+esc(r.a.action)+'</div>'+
-      '<div class="small"><a href="#" data-opp="'+esc(r.o.id)+'">'+esc(r.o.name)+'</a>'+(r.a.reason?' · '+esc(r.a.reason):'')+'</div>'+
-      ev(r.a.evidence)+'<div class="why">Why this rank: '+esc(r.parts)+'</div></div>'+
+      '<div class="small">'+(r.o ? '<a href="#" data-opp="'+esc(r.o.id)+'">'+esc(r.o.name)+'</a>' : '<a href="#" data-acct="'+esc(r.acct.domain)+'">'+esc(r.acct.name||r.acct.domain)+'</a>')+(r.a.reason?' · '+esc(r.a.reason):'')+'</div>'+
+      ev(r.a.evidence)+'<div class="why">Why this rank: '+esc(r.parts)+autoNote(r)+'</div></div>'+
       '<span class="p"><span class="badge p-'+r.label.toLowerCase()+'" title="Priority score '+r.score+' of 100">'+r.label+' · '+r.score+'</span></span></li>';
   }
   function renderActions(){
@@ -420,7 +504,8 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
     '<tr><td>How close the deal is to a win (up to 25)</td><td>'+OPEN.slice().reverse().map(function(s){ return s+' '+STAGE_PTS[s]; }).join('; ')+'</td></tr>'+
     '<tr><td>Deal value (up to 20)</td><td>In proportion to your largest open deal, 5 at least; 8 when no source states an amount; the low end of a range</td></tr>'+
     '<tr><td>Close date the buyer stated (up to 15)</td><td>Within 14 days or already passed 15; within 30 days 10; within 60 days 5; none stated 0</td></tr>'+
-    '</tbody></table><p>70 and over is High, 45 to 69 Medium, under 45 Low. Ties go to the larger deal, then the nearer close date, then the action that has waited longest.</p>';
+    '<tr><td>A renewal with no deal open</td><td>The customer counts '+CUSTOMER_PTS+' in place of a stage; value is the largest amount signed with them in the window; term end within 30 days or passed 15, within 60 days 10, within 120 days 5</td></tr>'+
+    '</tbody></table><p>Where Claude\'s list has no action for something this page flags on a deal or renewal, the page adds one and marks it "Added by the page".</p><p>70 and over is High, 45 to 69 Medium, under 45 Low. Ties go to the larger deal, then the nearer close date, then the action that has waited longest.</p>';
 
   var closed = opps.filter(function(o){ return /^Closed (won|lost)$/.test(o.stage); });
   var won = closed.filter(function(o){ return o.stage==='Closed won'; });
@@ -456,7 +541,6 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
     return {last: c.lastContact||(m&&m.lastContact)||null, left: yes(c.left)||!!(m&&yes(m.left))};
   }
   // The people a deal turns on. Quiet = not heard from for QUIET days or more while the deal is open (a default, see stages.md).
-  var QUIET = 21;
   function isKey(c){ return /decision|champion|sponsor|economic/i.test(String(c.role||'')); }
   function quietKey(o){ return OPEN.indexOf(o.stage)<0 ? [] : o.contacts.filter(function(c){ var p=personOf(o,c), d=daysTo(p.last); return isKey(c) && !p.left && d!=null && -d>=QUIET; }); }
   function goneKey(o){ return OPEN.indexOf(o.stage)<0 ? [] : o.contacts.filter(function(c){ return personOf(o,c).left; }); }
@@ -586,25 +670,14 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
 
   // Renewals a contract or the customer states, inside 120 days. Shown under the board so they are not missed
   // when no deal is open for them yet.
-  var renewing = accts.filter(renewSoon).sort(function(a,b){ return daysTo(a.renewalDate)-daysTo(b.renewalDate); });
   function renewDeal(a){ var os=openAt(a), r=byId[a.renewalOpportunity]; if(r && os.indexOf(r)>=0) return r; return os.filter(function(o){ return /renew/i.test(String(o.name)); })[0] || null; }
   document.getElementById('renewals').innerHTML = renewing.length ? '<div class="panel strip"><h2>Renewals in the next 120 days</h2><ul>'+renewing.map(function(a){ var o=renewDeal(a), n=openAt(a).length;
     return '<li data-acct="'+esc(a.domain)+'"><strong>'+esc(a.name||a.domain)+'</strong> · term ends '+date(a.renewalDate)+' '+renewBadge(a)+' '+
-      (o ? '<span class="muted small">Open deal: '+esc(o.name)+' ('+esc(o.stage)+')</span>' : '<span class="badge risk">No renewal deal open</span>'+(n?' <span class="muted small">'+plural(n,'other open deal')+'</span>':''))+
+      (o ? '<span class="muted small">Open deal: '+esc(o.name)+' ('+esc(o.stage)+')</span>' : '<span class="badge risk">No renewal deal open</span>'+((byAcct[a.domain]||[])[0]?' <span class="badge p-'+byAcct[a.domain][0].label.toLowerCase()+'" title="'+esc(byAcct[a.domain][0].a.action)+'">Action #'+byAcct[a.domain][0].rank+'</span>':'')+(n?' <span class="muted small">'+plural(n,'other open deal')+'</span>':''))+
       (a.nextMeeting && daysTo(a.nextMeeting)>=0 ? ' <span class="muted small">· next meeting '+date(a.nextMeeting)+'</span>' : ' <span class="muted small">· no meeting booked</span>')+
       ev(a.renewalEvidence)+'</li>'; }).join('')+'</ul><div class="muted small">Only dates a signed contract or the customer states. Composite does not assume a term.</div></div>' : '';
 
   // Commitments in both directions, across every account. What the seller owes comes first.
-  var sellerName = String(D.seller&&D.seller.name||'').toLowerCase();
-  var proms = [];
-  accts.forEach(function(a){ a.commitments.forEach(function(c){
-    var own = String(c.owner||'').trim(), mine = /^(you|me|seller|i)$/i.test(own) || (!!sellerName && own.toLowerCase()===sellerName);
-    var o = byId[c.opportunity]; if(o && OPEN.indexOf(o.stage)<0) o = null;
-    if(!o){ var os = openAt(a).sort(bySize); o = os.length===1 ? os[0] : null; }
-    var since = c.since || (c.evidence&&c.evidence.date) || null;
-    proms.push({c:c, a:a, o:o, mine:mine, due:daysTo(c.due), age: daysTo(since)==null ? null : -daysTo(since)});
-  }); });
-  proms.sort(function(x,y){ return (y.mine-x.mine) || ((x.due==null?1e6:x.due)-(y.due==null?1e6:y.due)) || ((y.age||0)-(x.age||0)); });
   function dueBadge(x){ if(x.due==null) return x.c.due ? esc(x.c.due) : '<span class="muted">No date given</span>'; return date(x.c.due)+' '+(x.due<0 ? '<span class="badge overdue">'+(-x.due)+'d overdue</span>' : (x.due===0 ? '<span class="badge soon">Due today</span>' : (x.due<=7 ? '<span class="badge soon">Due in '+x.due+'d</span>' : ''))); }
   function promText(x){ return esc(x.c.text||'')+(x.c.due||x.due!=null?' <span class="small">· '+(x.due==null?'due '+esc(x.c.due):'due '+dueBadge(x))+'</span>':'')+(x.age!=null?' <span class="muted small">· open '+x.age+'d</span>':''); }
   var promMine = proms.filter(function(x){ return x.mine; }), promTheirs = proms.filter(function(x){ return !x.mine; });
@@ -621,10 +694,6 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
     : '<tbody><tr><td class="muted">No open commitments were found in either direction.</td></tr></tbody>';
 
   // Customer meetings from today on. Without a meetings list, fall back to each account's next meeting.
-  var meets = (D.meetings || accts.filter(function(a){ return a.nextMeeting; }).map(function(a){ return {date:a.nextMeeting, account:a.domain}; }))
-    .map(function(m){ var a=acctBy[m.account] ? m.account : (acctByName[String(m.account||'').toLowerCase()]||m.account); return {m:m, d:daysTo(m.date), account:a, o: byId[m.opportunity] || open.filter(function(o){ return o.account===a; }).sort(bySize)[0] || null}; })
-    .filter(function(x){ return x.d!=null && x.d>=0; })
-    .sort(function(x,y){ return (x.d-y.d) || String(x.m.time||'').localeCompare(String(y.m.time||'')); });
   document.getElementById('tab-meetings').textContent = 'Meetings'+(meets.length?' · '+meets.length:'');
   document.getElementById('meet').innerHTML = meets.length ? '<thead><tr><th>When</th><th>Meeting</th><th>Deal</th><th>From the buyer</th></tr></thead><tbody>'+
     meets.map(function(x){ var m=x.m, o=x.o, who=arr(m.attendees).map(function(p){ return typeof p==='string' ? {name:p} : p; });
@@ -658,7 +727,7 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
       field('Next step', esc(o.nextStep||''))+
       field('Last activity', o.lastActivity?date(o.lastActivity)+' <span class="muted small nw">'+ago(o.lastActivity)+'</span>':'')+
       field('Days in stage', o.daysInStage!=null?esc(o.daysInStage):'')+'</dl>';
-    if((byOpp[o.id]||[]).length) h += '<h2>Suggested actions</h2><ul>'+byOpp[o.id].map(function(r){ return '<li>'+esc(r.a.action)+' <span class="badge p-'+r.label.toLowerCase()+'">#'+r.rank+' · '+r.label+'</span>'+(r.a.reason?'<div class="muted small">'+esc(r.a.reason)+'</div>':'')+ev(r.a.evidence)+'</li>'; }).join('')+'</ul>';
+    if((byOpp[o.id]||[]).length) h += '<h2>Suggested actions</h2><ul>'+byOpp[o.id].map(function(r){ return '<li>'+esc(r.a.action)+' <span class="badge p-'+r.label.toLowerCase()+'">#'+r.rank+' · '+r.label+'</span>'+autoNote(r)+(r.a.reason?'<div class="muted small">'+esc(r.a.reason)+'</div>':'')+ev(r.a.evidence)+'</li>'; }).join('')+'</ul>';
     if(o.contacts.length) h += '<h2>People</h2><ul>'+o.contacts.map(function(c){ var p=personOf(o,c), d=daysTo(p.last), isOpen=OPEN.indexOf(o.stage)>=0;
       return '<li>'+esc(c.name||c.email)+(c.title?', '+esc(c.title):'')+' <span class="muted small">'+esc(c.name?c.email:'')+'</span>'+(c.role?' · '+esc(c.role):'')+
         (p.left?' <span class="badge overdue">may have left</span>':'')+
@@ -724,6 +793,7 @@ button.kpi:hover,button.kpi:focus-visible{border-color:var(--accent);outline:non
       field('Last activity', date(a.lastActivity))+field('Next meeting', date(a.nextMeeting))+
       field('First contact', date(a.firstContact))+
       field('Renewal', a.renewalDate?date(a.renewalDate)+(renewBadge(a)?' '+renewBadge(a):''):'', a.renewalEvidence)+'</dl>';
+    if((byAcct[a.domain]||[]).length) h += '<h2>Suggested actions</h2><ul>'+byAcct[a.domain].map(function(r){ return '<li>'+esc(r.a.action)+' <span class="badge p-'+r.label.toLowerCase()+'">#'+r.rank+' · '+r.label+'</span>'+autoNote(r)+(r.a.reason?'<div class="muted small">'+esc(r.a.reason)+'</div>':'')+ev(r.a.evidence)+'</li>'; }).join('')+'</ul>';
     var ppl = peopleOf(a);
     if(ppl.length) h += '<h2>People</h2><ul class="people">'+ppl.map(function(p){
       return '<li><strong>'+esc(p.name||p.email)+'</strong>'+(p.title?', '+esc(p.title):'')+(p.role?' <span class="badge p-medium">'+esc(p.role)+'</span>':'')+(p.alsoSeen?' <span class="badge p-low" title="Copied on mail or invites, no two-way contact yet">also seen</span>':'')+(p.left?' <span class="badge overdue">may have left</span>':'')+

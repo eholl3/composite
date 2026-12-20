@@ -68,7 +68,7 @@ returned for that email, event, file, envelope or contract. Never constructed.
 
 | Field | Derived from | Kind |
 |---|---|---|
-| Opportunity | The open opportunity the action would move | S |
+| Opportunity | The open opportunity the action would move. A renewal with no deal open names the account instead | S |
 | Type | The trigger that fired, from the table in `actions.md` | I |
 | Action | What to do, in one imperative sentence naming the person | I |
 | Reason, since | What happened and the date it has been waiting from | I |

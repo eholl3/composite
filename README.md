@@ -24,7 +24,7 @@ both is counted once.
 
 ## Commands
 
-- `/pipeline [window]`: the full dashboard (summary figures, suggested actions in priority order, pipeline board, sortable deal list with one-click filters, upcoming customer meetings, open commitments in both directions, accounts with their people and stated renewal dates, renewals coming up, closed deals with the reason a buyer gave, and a plain-text pipeline update to copy)
+- `/pipeline [window]`: the full dashboard (summary figures, suggested actions in priority order that cover every flag on the page and renewals with no deal open, pipeline board, sortable deal list with one-click filters, upcoming customer meetings, open commitments in both directions, accounts with their people and stated renewal dates, renewals coming up, closed deals with the reason a buyer gave, and a plain-text pipeline update to copy)
 - `/account <company or domain>`: one account in depth
 - `/deal <company or deal>`: one opportunity, with the evidence for each field
 - `/contact <name or email>`: one person and their role in your deals
@@ -47,7 +47,7 @@ Plain questions work too: "what's going on with Northwind?", "which deals are st
 - [Terms of Service](TERMS.md)
 - [Support](SUPPORT.md)
 
-## Version 0.6 limits
+## Version 0.7 limits
 
 Sellers only (no manager view). Fixed six-stage pipeline. No billing, revenue
 or company enrichment yet. Renewal dates appear only where a contract or the
